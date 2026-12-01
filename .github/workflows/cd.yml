@@ -34,5 +34,5 @@ jobs:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository_owner }}/my-flask-app.software-engineering:latest
-            ghcr.io/${{ github.repository_owner }}/my-flask-app.software-engineering:${{ github.sha }}
+            ghcr.io/${{ github.repository_owner }}/gungnir:latest
+            ghcr.io/${{ github.repository_owner }}/gungnir:${{ github.sha }}
