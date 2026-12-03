@@ -1,5 +1,5 @@
 import os
-from flask import Flask, flash, request, redirect, url_for
+from flask import Flask, Response, flash, redirect, request, url_for
 from werkzeug.utils import secure_filename
 
 UPLOAD_FOLDER = 'files/'
@@ -37,7 +37,10 @@ def upload_file():
 
 @app.route('/filelist')
 def displayFile():
-	return "here be dragons"
+  files = os.listdir(app.config['UPLOAD_FOLDER'])
+  if not files:
+    return Response('No files uploaded yet.', mimetype='text/plain')
+  return Response('\n'.join(files), mimetype='text/plain')               #no dragons anymore
 
 if __name__ == "__main__":
 	app.run(host="0.0.0.0", port=5000)
