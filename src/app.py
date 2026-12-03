@@ -1,6 +1,7 @@
 import os
 from flask import Flask, Response, flash, redirect, request, url_for
 from werkzeug.utils import secure_filename
+from datetime import datetime
 
 UPLOAD_FOLDER = 'files/'
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -35,12 +36,27 @@ def upload_file():
 	</form>
 	'''
 
+
 @app.route('/filelist')
 def displayFile():
-  files = os.listdir(app.config['UPLOAD_FOLDER'])
-  if not files:
-    return Response('No files uploaded yet.', mimetype='text/plain')
-  return Response('\n'.join(files), mimetype='text/plain')               #no dragons anymore
+  folder=app.config['UPLOAD_FOLDER']
+  entries=[]
+
+  for filename in os.listdir(folder):
+    filepath=os.path.join(folder, filename)
+    if os.path.isfile(filepath):
+      stats=os.stat(filepath)      #get file metadata 
+      
+      upload_time=datetime.fromtimestamp(stats.st_mtime).strftime('%Y-%m-%d %H:%M')
+      size_kb=stats.st_size/1024
+      
+      entries.append(f'{filename} | {upload_time} | {size_kb:.2f} KB')
+
+  if not entries:
+    return Response('No files uploaded yet.',mimetype='text/plain')
+
+  
+  return Response('\n'.join(entries), mimetype='text/plain')               #no dragons anymore
 
 if __name__ == "__main__":
 	app.run(host="0.0.0.0", port=5000)
