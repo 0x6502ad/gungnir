@@ -1,1 +1,0 @@
-Response('\n'.join(entries), mimetype='text/plain')
