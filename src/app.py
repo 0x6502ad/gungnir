@@ -35,6 +35,9 @@ def upload_file():
 	</form>
 	'''
 
+@app.route('/filelist')
+def displayFile():
+	return "here be dragons"
 
 if __name__ == "__main__":
 	app.run(host="0.0.0.0", port=5000)

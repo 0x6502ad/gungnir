@@ -22,3 +22,10 @@ def test_upload_post(tmp_path):
 
 	assert response.status_code == 302
 	assert (tmp_path / "test.txt").read_bytes() == b"i use arch btw"
+
+def test_filelist_route():
+	client = app.test_client()
+	response = client.get('/filelist')
+
+	assert response.status_code == 200
+	assert response.data == b'here be dragons'
