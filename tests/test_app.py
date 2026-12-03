@@ -40,4 +40,8 @@ def test_filelist_route(tmp_path):
 
   response=client.get('/filelist')
   assert response.status_code==200
-  assert (response.data.decode('utf-8')==f'test.txt | {expected_time} | 0.01 KB')
+  assert response.get_json()==[{
+      'filename': 'test.txt',
+      'upload_time': expected_time,
+      'size_bytes': 14,
+      'size_kb': 0.01,}]

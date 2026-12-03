@@ -1,5 +1,5 @@
 import os
-from flask import Flask, Response, flash, redirect, request, url_for
+from flask import Flask, Response, flash, redirect, request, url_for,jsonify
 from werkzeug.utils import secure_filename
 from datetime import datetime
 
@@ -48,15 +48,13 @@ def displayFile():
       stats=os.stat(filepath)      #get file metadata 
       
       upload_time=datetime.fromtimestamp(stats.st_mtime).strftime('%Y-%m-%d %H:%M')
-      size_kb=stats.st_size/1024
-      
-      entries.append(f'{filename} | {upload_time} | {size_kb:.2f} KB')
 
-  if not entries:
-    return Response('No files uploaded yet.',mimetype='text/plain')
-
-  
-  return Response('\n'.join(entries), mimetype='text/plain')               #no dragons anymore
+      entries.append({
+          'filename':filename,
+          'upload_time':upload_time,
+          'size_bytes':stats.st_size,
+          'size_kb':round(stats.st_size/1024, 2),})               #still not a single dragon in sight 
+  return jsonify(entries)
 
 if __name__ == "__main__":
 	app.run(host="0.0.0.0", port=5000)
