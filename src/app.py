@@ -31,30 +31,32 @@ def upload_file():
 	<title>Upload new File</title>
 	<h1>Upload new File</h1>
 	<form method=post enctype=multipart/form-data>
-	  <input type=file name=file required>
-	  <input type=submit value=Upload>
+		<input type=file name=file required>
+		<input type=submit value=Upload>
 	</form>
 	'''
 
 
 @app.route('/filelist')
 def displayFile():
-  folder=app.config['UPLOAD_FOLDER']
-  entries=[]
+	folder=app.config['UPLOAD_FOLDER']
+	entries=[]
 
-  for filename in os.listdir(folder):
-    filepath=os.path.join(folder, filename)
-    if os.path.isfile(filepath):
-      stats=os.stat(filepath)      #get file metadata 
-      
-      upload_time=datetime.fromtimestamp(stats.st_mtime).strftime('%Y-%m-%d %H:%M')
+	for filename in os.listdir(folder):
+		filepath=os.path.join(folder, filename)
+		if os.path.isfile(filepath):
+			stats=os.stat(filepath)      #get file metadata 
+			
+			upload_time=datetime.fromtimestamp(stats.st_mtime).strftime('%Y-%m-%d %H:%M')
 
-      entries.append({
-          'filename':filename,
-          'upload_time':upload_time,
-          'size_bytes':stats.st_size,
-          'size_kb':round(stats.st_size/1024, 2),})               #still not a single dragon in sight 
-  return jsonify(entries)
+			entries.append({
+			    'filename':filename,
+			    'upload_time':upload_time,
+			    'size_bytes':stats.st_size,
+			    'size_kb':round(stats.st_size/1024, 2)
+			});
+			#still not a single dragon in sight 
+	return jsonify(entries)
 
 if __name__ == "__main__":
 	app.run(host="0.0.0.0", port=5000)
