@@ -1,5 +1,5 @@
 import os
-from flask import Flask, flash, request, redirect, url_for
+from flask import Flask, flash, request, redirect, url_for, send_from_directory
 from werkzeug.utils import secure_filename
 
 UPLOAD_FOLDER = 'files/'
@@ -35,6 +35,13 @@ def upload_file():
 	</form>
 	'''
 
+@app.route('/filelist')
+def displayFile():
+	return "here be dragons"
+
+@app.route('/download/<filename>')
+def download_file(filename):
+	return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
 
 if __name__ == "__main__":
 	app.run(host="0.0.0.0", port=5000)
