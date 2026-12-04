@@ -1,6 +1,7 @@
 import sys
 import os
 from datetime import datetime
+import html5lib
 import io
 
 # Add the 'src' directory to the Python path
@@ -63,3 +64,9 @@ def test_download_file(tmp_path):
 
 	assert response.status_code == 302
 	assert (tmp_path / "test.txt").read_bytes() == response2.data;
+
+def test_html_has_no_errors():
+    html = app.test_client().get("/").get_data(as_text=True)
+
+    parser = html5lib.HTMLParser(strict=True)
+    parser.parse(html)   # raises ParseError if the HTML is broken
