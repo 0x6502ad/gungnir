@@ -34,6 +34,25 @@ def upload_file():
 		<input type=file name=file required>
 		<input type=submit value=Upload>
 	</form>
+	<h2>Uploaded Files</h2>
+    <ul id="list"></ul>
+	<script>
+	fetch('/filelist')
+    .then(response => response.json())
+    .then(files => {
+        const list = document.getElementById('list');
+        for (const name of files) {
+            const file = document.createElement('li');
+
+            const link = document.createElement('a');
+            link.href = '/download/' + name.filename;
+            link.textContent = name.filename;
+            file.append(link);
+
+            list.append(file);
+        }
+    });
+	</script>
 	'''
 
 
