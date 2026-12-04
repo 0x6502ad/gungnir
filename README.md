@@ -10,7 +10,9 @@
 ```
 
 ## link to render server
+now it is a functional website. you can use it from:
 https://gungnir-4cjd.onrender.com/
+test and report issues and give feedback on what we can add or remove
 
 ## to-do queue
 * [ ] write filelist to a file to reduce server overhead (Iqbal)
@@ -20,9 +22,8 @@ https://gungnir-4cjd.onrender.com/
 * [x] read file from user and save it
 * [x] add file metadata to a ~~database~~ to json file
 * [x] download files from server
-* [ ] display data on board (Zaur)
+* [x] display data on board (Zaur)
+  * [ ] display all data on board. not just names, but size and date (Zaur)
 * [ ] _(might be)_ register
 * [ ] _(might be)_ private groups
 
-
-one step remaining for have a usable website
