@@ -41,7 +41,7 @@ def index():
 	</script>
 	'''
 
-@app.route('/upload', methods=['GET', 'POST'])
+@app.route('/upload', methods=['POST'])
 def upload_file():
 	if request.method == 'POST':
 		# check if the post request has the file part
