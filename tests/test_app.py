@@ -1,6 +1,7 @@
 import sys
 import os
 from datetime import datetime
+import html5lib
 import io
 
 # Add the 'src' directory to the Python path
@@ -8,7 +9,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../s
 
 # Now we can import the 'app' object from our source code
 from app import app
-import io
 
 
 def test_upload_post(tmp_path):
@@ -17,7 +17,7 @@ def test_upload_post(tmp_path):
 	client = app.test_client()
 
 	response = client.post(
-	    "/",
+	    "/upload",
 	    data={"file": (io.BytesIO(b"i use arch btw"), "test.txt")},
 	    content_type="multipart/form-data"
 	)
@@ -54,7 +54,7 @@ def test_download_file(tmp_path):
 	client = app.test_client()
 
 	response = client.post(
-	    "/",
+	    "/upload",
 	    data={"file": (io.BytesIO(b"i use arch btw"), "test.txt")},
 	    content_type="multipart/form-data",
 	)
@@ -63,3 +63,9 @@ def test_download_file(tmp_path):
 
 	assert response.status_code == 302
 	assert (tmp_path / "test.txt").read_bytes() == response2.data;
+
+def test_html_has_no_errors():
+    html = app.test_client().get("/").get_data(as_text=True)
+
+    parser = html5lib.HTMLParser(strict=True)
+    parser.parse(html)   # raises ParseError if the HTML is broken

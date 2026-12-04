@@ -4,12 +4,19 @@ from werkzeug.utils import secure_filename
 from datetime import datetime
 
 UPLOAD_FOLDER = 'files/'
+FRONTEND_FOLDER = 'www/'
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['FRONTEND_FOLDER'] = FRONTEND_FOLDER
 
-@app.route('/', methods=['GET', 'POST'])
+
+@app.route('/')
+def index():
+	return send_from_directory(app.config['FRONTEND_FOLDER'], 'index.html');
+
+@app.route('/upload', methods=['POST'])
 def upload_file():
 	if request.method == 'POST':
 		# check if the post request has the file part
@@ -26,15 +33,6 @@ def upload_file():
 			filename = secure_filename(file.filename)
 			file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
 			return redirect('/')
-	return '''
-	<!doctype html>
-	<title>Upload new File</title>
-	<h1>Upload new File</h1>
-	<form method=post enctype=multipart/form-data>
-		<input type=file name=file required>
-		<input type=submit value=Upload>
-	</form>
-	'''
 
 
 @app.route('/filelist')
