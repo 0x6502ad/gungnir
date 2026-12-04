@@ -4,42 +4,17 @@ from werkzeug.utils import secure_filename
 from datetime import datetime
 
 UPLOAD_FOLDER = 'files/'
+FRONTEND_FOLDER = 'www/'
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+app.config['FRONTEND_FOLDER'] = FRONTEND_FOLDER
 
 
 @app.route('/')
 def index():
-	return '''
-	<!doctype html>
-	<title>Upload new File</title>
-	<h1>Upload new File</h1>
-	<form action="/upload" method=post enctype=multipart/form-data>
-		<input type=file name=file required>
-		<input type=submit value=Upload>
-	</form>
-	<h2>Uploaded Files</h2>
-    <ul id="list"></ul>
-	<script>
-	fetch('/filelist')
-    .then(response => response.json())
-    .then(files => {
-        const list = document.getElementById('list');
-        for (const name of files) {
-            const file = document.createElement('li');
-
-            const link = document.createElement('a');
-            link.href = '/download/' + name.filename;
-            link.textContent = name.filename;
-            file.append(link);
-
-            list.append(file);
-        }
-    });
-	</script>
-	'''
+	return send_from_directory(app.config['FRONTEND_FOLDER'], 'index.html');
 
 @app.route('/upload', methods=['POST'])
 def upload_file():
