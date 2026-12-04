@@ -9,7 +9,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../s
 
 # Now we can import the 'app' object from our source code
 from app import app
-import io
 
 
 def test_upload_post(tmp_path):
@@ -18,7 +17,7 @@ def test_upload_post(tmp_path):
 	client = app.test_client()
 
 	response = client.post(
-	    "/",
+	    "/upload",
 	    data={"file": (io.BytesIO(b"i use arch btw"), "test.txt")},
 	    content_type="multipart/form-data"
 	)
@@ -55,7 +54,7 @@ def test_download_file(tmp_path):
 	client = app.test_client()
 
 	response = client.post(
-	    "/",
+	    "/upload",
 	    data={"file": (io.BytesIO(b"i use arch btw"), "test.txt")},
 	    content_type="multipart/form-data",
 	)
