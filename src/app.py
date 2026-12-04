@@ -1,6 +1,7 @@
 import os
-from flask import Flask, flash, request, redirect, url_for, send_from_directory
+from flask import Flask, flash, redirect, request, url_for, jsonify, send_from_directory
 from werkzeug.utils import secure_filename
+from datetime import datetime
 
 UPLOAD_FOLDER = 'files/'
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -30,14 +31,32 @@ def upload_file():
 	<title>Upload new File</title>
 	<h1>Upload new File</h1>
 	<form method=post enctype=multipart/form-data>
-	  <input type=file name=file required>
-	  <input type=submit value=Upload>
+		<input type=file name=file required>
+		<input type=submit value=Upload>
 	</form>
 	'''
 
+
 @app.route('/filelist')
 def displayFile():
-	return "here be dragons"
+	folder=app.config['UPLOAD_FOLDER']
+	entries=[]
+
+	for filename in os.listdir(folder):
+		filepath=os.path.join(folder, filename)
+		if os.path.isfile(filepath):
+			stats=os.stat(filepath)      #get file metadata 
+			
+			upload_time=datetime.fromtimestamp(stats.st_mtime).strftime('%Y-%m-%d %H:%M')
+
+			entries.append({
+			    'filename':filename,
+			    'upload_time':upload_time,
+			    'size_bytes':stats.st_size,
+			    'size_kb':round(stats.st_size/1024, 2)
+			});
+			#still not a single dragon in sight 
+	return jsonify(entries)
 
 @app.route('/download/<filename>')
 def download_file(filename):
