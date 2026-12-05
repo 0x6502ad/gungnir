@@ -1,7 +1,6 @@
 import os
 from flask import Flask, flash, redirect, request, url_for, jsonify, send_from_directory
 from werkzeug.utils import secure_filename
-from datetime import datetime
 import json
 
 
@@ -10,11 +9,11 @@ app = Flask(__name__)
 UPLOAD_FOLDER = os.path.join(app.instance_path, 'files/')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
-
-
 CACHE_FOLDER = os.path.join(app.instance_path, 'cache/')
 os.makedirs(CACHE_FOLDER, exist_ok=True)
+
+
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['CACHE_FOLDER'] = CACHE_FOLDER
 
 with open(os.path.join(app.config['CACHE_FOLDER'], 'filelist.json'), 'w') as f:
@@ -32,8 +31,8 @@ def upload_file():
 			flash('No file part')
 			return redirect('/')
 		file = request.files['file']
-		# If the user does not select a file, the browser submits an
-		# empty file without a filename.
+
+		# select file is required, but just in case
 		if file.filename == '':
 			flash('No selected file')
 			return redirect('/')
@@ -43,10 +42,11 @@ def upload_file():
 			updateCache();
 			return redirect('/')
 
-
 @app.route('/filelist')
 def displayFile():
 	# in here filelist json can be absent and return 404.
+	# this case is handled above index route but, when testing that line 
+	# does not affect tmp folder
 	return send_from_directory(app.config["CACHE_FOLDER"], 'filelist.json')
 
 def updateCache():
@@ -56,13 +56,16 @@ def updateCache():
 	for filename in os.listdir(folder):
 		filepath=os.path.join(folder, filename)
 		if os.path.isfile(filepath):
-			stats=os.stat(filepath)      #get file metadata 
-			
+			stats=os.stat(filepath)    #get file metadata 
+
+			# i have learned that it is spelled millis not millies
+			# my whole life was a lie
 			entries.append({
 			    'filename':filename,
-			    'date':stats.st_mtime,
-			    'size':stats.st_size
+			    'date':stats.st_mtime, # file date in unix millis
+			    'size':stats.st_size # file size in bytes
 			});
+		# there used to be comment in here.
 
 	with open(os.path.join(app.config['CACHE_FOLDER'], 'filelist.json') , 'w') as f:
 		json.dump(entries, f)
