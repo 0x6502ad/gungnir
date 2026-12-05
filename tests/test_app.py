@@ -26,27 +26,30 @@ def test_upload_post(tmp_path):
 	assert (tmp_path / "test.txt").read_bytes() == b"i use arch btw"
 
 def test_filelist_route(tmp_path):
-	app.config['UPLOAD_FOLDER']=str(tmp_path)
-	client=app.test_client()
+  app.config['UPLOAD_FOLDER'] = str(tmp_path)
+  client = app.test_client()
 
-	response=client.get('/filelist')
-	assert response.status_code==200
-	assert response.data==b'[]\n'
+  response = client.get('/filelist')
+  assert response.status_code == 200
+  assert response.get_json() == []
 
-	test_file=tmp_path / 'test.txt'
-	test_file.write_bytes(b'i use arch btw')  
+  test_file = tmp_path / 'test.txt'
+  test_file.write_bytes(b'i use arch btw')
 
-	mtime=os.stat(test_file).st_mtime
-	expected_time=datetime.fromtimestamp(mtime).strftime('%Y-%m-%d %H:%M')
+  mtime = os.stat(test_file).st_mtime
+  upload_time = datetime.fromtimestamp(mtime)
+  expected_ms = int(upload_time.timestamp() * 1000)
+  expected_time = upload_time.strftime('%Y-%m-%d %H:%M')
 
-	response=client.get('/filelist')
-	assert response.status_code==200
-	assert response.get_json() == [{
-	    'filename': 'test.txt',
-	    'upload_time': expected_time,
-	    'size_bytes': 14,
-	    'size_kb': 0.01
-	}]
+  response=client.get('/filelist')
+  assert response.status_code==200
+  assert response.get_json()==[{
+      'filename': 'test.txt',
+      'upload_time(ms)': expected_ms,
+      'upload_time(date_time)': expected_time,
+      'size_bytes': 14,
+      'size_kb': 0.01,
+  }]
 
 def test_download_file(tmp_path):
 	app.config["UPLOAD_FOLDER"] = str(tmp_path)
