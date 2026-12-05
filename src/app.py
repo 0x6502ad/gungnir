@@ -44,11 +44,15 @@ def displayFile():
 		if os.path.isfile(filepath):
 			stats=os.stat(filepath)      #get file metadata 
 			
-			upload_time=datetime.fromtimestamp(stats.st_mtime).strftime('%Y-%m-%d %H:%M')
+			upload_time=datetime.fromtimestamp(stats.st_mtime)
+			ms=int(upload_time.timestamp()*1000)
+			formatted_ms = upload_time.strftime("%Y-%m-%d %H:%M")
+
 
 			entries.append({
 			    'filename':filename,
-			    'upload_time':upload_time,
+			    'upload_time(ms)':ms,
+			    'upload_time(date_time)':formatted_ms,
 			    'size_bytes':stats.st_size,
 			    'size_kb':round(stats.st_size/1024, 2)
 			});
