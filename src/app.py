@@ -2,6 +2,7 @@ import os
 from flask import Flask, flash, redirect, request, url_for, jsonify, send_from_directory
 from werkzeug.utils import secure_filename
 from datetime import datetime
+import json
 
 
 app = Flask(__name__)
@@ -10,6 +11,11 @@ UPLOAD_FOLDER = os.path.join(app.instance_path, 'files/')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
+
+MANIFEST_DIR = os.path.join(app.instance_path, 'jsonfiles')
+os.makedirs(MANIFEST_DIR, exist_ok=True)                                        #outside from upload_files
+app.config['MANIFEST_PATH']=os.path.join(MANIFEST_DIR, 'filelist.json')
 
 @app.route('/')
 def index():
@@ -56,7 +62,10 @@ def displayFile():
 			    'size_bytes':stats.st_size,
 			    'size_kb':round(stats.st_size/1024, 2)
 			});
-			#still not a single dragon in sight 
+
+		os.makedirs(os.path.dirname(app.config['MANIFEST_PATH']), exist_ok=True)
+		with open(app.config['MANIFEST_PATH'], 'w', encoding='utf-8') as f:
+			json.dump(entries, f, indent=4)
 	return jsonify(entries)
 
 @app.route('/download/<filename>')
