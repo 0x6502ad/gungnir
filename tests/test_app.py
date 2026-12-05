@@ -13,8 +13,13 @@ from app import app
 
 
 def test_upload_post(tmp_path):
-	app.config["UPLOAD_FOLDER"] = str(tmp_path)
+	file_dir = app.config['UPLOAD_FOLDER']= os.path.join(str(tmp_path), 'files/')
+	cache_dir = app.config['CACHE_FOLDER']= os.path.join(str(tmp_path), 'cache/')
 	app.config["SECRET_KEY"] = "test-secret"
+
+	os.makedirs(cache_dir, exist_ok=True)
+	os.makedirs(file_dir, exist_ok=True)
+
 	client = app.test_client()
 
 	response = client.post(
@@ -24,45 +29,48 @@ def test_upload_post(tmp_path):
 	)
 
 	assert response.status_code == 302
-	assert (tmp_path / "test.txt").read_bytes() == b"i use arch btw"
+	assert (tmp_path / os.path.join(file_dir, "test.txt")).read_bytes() == b"i use arch btw"
 
 def test_filelist_route(tmp_path):
-  upload_dir = tmp_path / 'files'
-  upload_dir.mkdir()
-  manifest_file = tmp_path / 'jsonfiles' / 'filelist.json'
+	file_dir = app.config['UPLOAD_FOLDER']= os.path.join(str(tmp_path), 'files/')
+	cache_dir = app.config['CACHE_FOLDER']= os.path.join(str(tmp_path), 'cache/')
+	app.config["SECRET_KEY"] = "test-secret"
 
-  app.config['UPLOAD_FOLDER'] = str(upload_dir)
-  app.config['MANIFEST_PATH'] = str(manifest_file)
-  client = app.test_client()
+	os.makedirs(cache_dir, exist_ok=True)
+	os.makedirs(file_dir, exist_ok=True)
+	client=app.test_client()
 
-  response = client.get('/filelist')
-  assert response.status_code == 200
-  assert response.get_json() == []
-  assert json.loads(manifest_file.read_text(encoding='utf-8')) == []
+	response=client.get('/filelist')
+	assert response.status_code == 404
 
-  test_file = upload_dir / 'test.txt'
-  test_file.write_bytes(b'i use arch btw')
+	response = client.post(
+	    "/upload",
+	    data={"file": (io.BytesIO(b"i use arch btw"), "test.txt")},
+	    content_type="multipart/form-data"
+	)
+	assert response.status_code == 302
 
-  mtime = os.stat(test_file).st_mtime
-  upload_time = datetime.fromtimestamp(mtime)
-  expected_ms = int(upload_time.timestamp() * 1000)
-  expected_time = upload_time.strftime('%Y-%m-%d %H:%M')
+	test_file = os.path.join(file_dir, 'test.txt')
 
-  response = client.get('/filelist')
-  expected = [{
-      'filename': 'test.txt',
-      'upload_time(ms)': expected_ms,
-      'upload_time(date_time)': expected_time,
-      'size_bytes': 14,
-      'size_kb': 0.01,}]
-  
-  assert response.status_code == 200
-  assert response.get_json() == expected
-  assert json.loads(manifest_file.read_text(encoding='utf-8')) == expected
+	mtime=os.stat(test_file).st_mtime
+
+	response=client.get('/filelist')
+	assert response.status_code==200
+
+	assert response.get_json() == [{
+	    'filename': 'test.txt',
+	    'date': mtime,
+	    'size': 14,
+	}]
 
 def test_download_file(tmp_path):
-	app.config["UPLOAD_FOLDER"] = str(tmp_path)
+	file_dir = app.config['UPLOAD_FOLDER']= os.path.join(str(tmp_path), 'files/')
+	cache_dir = app.config['CACHE_FOLDER']= os.path.join(str(tmp_path), 'cache/')
 	app.config["SECRET_KEY"] = "test-secret"
+
+	os.makedirs(cache_dir, exist_ok=True)
+	os.makedirs(file_dir, exist_ok=True)
+
 	client = app.test_client()
 
 	response = client.post(
@@ -74,7 +82,7 @@ def test_download_file(tmp_path):
 	response2 = client.get('/download/test.txt');
 
 	assert response.status_code == 302
-	assert (tmp_path / "test.txt").read_bytes() == response2.data;
+	assert (tmp_path / os.path.join(file_dir, "test.txt")).read_bytes() == response2.data;
 
 def test_html_has_no_errors():
     html = app.test_client().get("/").get_data(as_text=True)

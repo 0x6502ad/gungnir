@@ -13,9 +13,12 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
 
-MANIFEST_DIR = os.path.join(app.instance_path, 'jsonfiles')
-os.makedirs(MANIFEST_DIR, exist_ok=True)                                        #outside from upload_files
-app.config['MANIFEST_PATH']=os.path.join(MANIFEST_DIR, 'filelist.json')
+CACHE_FOLDER = os.path.join(app.instance_path, 'cache/')
+os.makedirs(CACHE_FOLDER, exist_ok=True)
+app.config['CACHE_FOLDER'] = CACHE_FOLDER
+
+with open(os.path.join(app.config['CACHE_FOLDER'], 'filelist.json'), 'w') as f:
+	f.write('[]\n');
 
 @app.route('/')
 def index():
@@ -37,11 +40,16 @@ def upload_file():
 		if file:
 			filename = secure_filename(file.filename)
 			file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+			updateCache();
 			return redirect('/')
 
 
 @app.route('/filelist')
 def displayFile():
+	# in here filelist json can be absent and return 404.
+	return send_from_directory(app.config["CACHE_FOLDER"], 'filelist.json')
+
+def updateCache():
 	folder=app.config['UPLOAD_FOLDER']
 	entries=[]
 
@@ -50,23 +58,14 @@ def displayFile():
 		if os.path.isfile(filepath):
 			stats=os.stat(filepath)      #get file metadata 
 			
-			upload_time=datetime.fromtimestamp(stats.st_mtime)
-			ms=int(upload_time.timestamp()*1000)
-			formatted_ms = upload_time.strftime("%Y-%m-%d %H:%M")
-
-
 			entries.append({
 			    'filename':filename,
-			    'upload_time(ms)':ms,
-			    'upload_time(date_time)':formatted_ms,
-			    'size_bytes':stats.st_size,
-			    'size_kb':round(stats.st_size/1024, 2)
+			    'date':stats.st_mtime,
+			    'size':stats.st_size
 			});
 
-		os.makedirs(os.path.dirname(app.config['MANIFEST_PATH']), exist_ok=True)
-		with open(app.config['MANIFEST_PATH'], 'w', encoding='utf-8') as f:
-			json.dump(entries, f, indent=4)
-	return jsonify(entries)
+	with open(os.path.join(app.config['CACHE_FOLDER'], 'filelist.json') , 'w') as f:
+		json.dump(entries, f)
 
 @app.route('/download/<filename>')
 def download_file(filename):
