@@ -3,18 +3,17 @@ from flask import Flask, flash, redirect, request, url_for, jsonify, send_from_d
 from werkzeug.utils import secure_filename
 from datetime import datetime
 
-UPLOAD_FOLDER = 'files/'
-FRONTEND_FOLDER = 'www/'
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 app = Flask(__name__)
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
-app.config['FRONTEND_FOLDER'] = FRONTEND_FOLDER
 
+UPLOAD_FOLDER = os.path.join(app.instance_path, 'files/')
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
 @app.route('/')
 def index():
-	return send_from_directory(app.config['FRONTEND_FOLDER'], 'index.html');
+	return send_from_directory(app.root_path, 'index.html');
 
 @app.route('/upload', methods=['POST'])
 def upload_file():
