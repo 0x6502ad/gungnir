@@ -41,11 +41,11 @@
 			nameCell.append(link);
 
 			const sizeCell = document.createElement('td');
-			sizeCell.textContent = name.size_kb;
+			sizeCell.textContent = (name.size / 1024).toFixed(2);
 
 			const dateCell = document.createElement('td');
-			dateCell.textContent = name.upload_time;
-
+			dateCell.textContent = new Date(name.date).toLocaleString();
+			
 			row.append(nameCell, sizeCell, dateCell);
 			list.append(row);
 		}

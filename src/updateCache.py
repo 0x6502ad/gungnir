@@ -15,7 +15,7 @@ def updateCache(app):
 			# my whole life was a lie
 			entries.append({
 			    'filename':filename,
-			    'date':stats.st_mtime, # file date in unix millis
+			    'date':(stats.st_mtime * 1000), # file date in unix millis
 			    'size':stats.st_size # file size in bytes
 			});
 		# there used to be comment in here.
