@@ -27,6 +27,14 @@
 </table>
 
 <script>
+	function formatBytes(bytes) {
+		if (bytes === 0) return '0 Bytes';
+		const k = 1024;
+		const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+		const i = Math.floor(Math.log(bytes) / Math.log(k));
+		return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+	}
+
 	fetch('/filelist')
 	.then(response => response.json())
 	.then(files => {
@@ -41,10 +49,10 @@
 			nameCell.append(link);
 
 			const sizeCell = document.createElement('td');
-			sizeCell.textContent = (name.size / 1024).toFixed(2);
+			sizeCell.textContent = formatBytes(name.size);
 
 			const dateCell = document.createElement('td');
-			dateCell.textContent = new Date(name.date).toLocaleString();
+			dateCell.textContent = new Date(name.date).toLocaleString('en-GB');
 			
 			row.append(nameCell, sizeCell, dateCell);
 			list.append(row);
