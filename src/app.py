@@ -1,14 +1,17 @@
+# libraries
 import os
 from flask import Flask, flash, redirect, request, url_for, jsonify, send_from_directory
 import json
 
 
+# gungnir modules
 from src.updateCache import updateCache
 from src.uploadFile import uploadPage
 
 
 app = Flask(__name__)
 app.register_blueprint(uploadPage);
+
 
 UPLOAD_FOLDER = os.path.join(app.instance_path, 'files/')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -20,7 +23,6 @@ os.makedirs(CACHE_FOLDER, exist_ok=True)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['CACHE_FOLDER'] = CACHE_FOLDER
 
-updateCache(app);
 
 @app.route('/')
 def index():
@@ -30,8 +32,8 @@ def index():
 @app.route('/filelist')
 def displayFile():
 	# in here filelist json can be absent and return 404.
-	# this case is handled above index route but, when testing that line 
-	# does not affect tmp folder
+	# this case is handled in if __name__. However when testing, that
+	# line does not run
 	return send_from_directory(app.config["CACHE_FOLDER"], 'filelist.json')
 
 
@@ -40,5 +42,6 @@ def download_file(filename):
 	return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
 
 if __name__ == "__main__":
+	updateCache(app);
 	app.run(host="0.0.0.0", port=5000)
 
