@@ -5,11 +5,11 @@ import html5lib
 import io
 import json
 
-# Add the 'src' directory to the Python path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../src')))
+# Add the app root directory to the Python path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../')))
 
 # Now we can import the 'app' object from our source code
-from app import app
+from src.app import app
 
 
 def test_upload_post(tmp_path):
