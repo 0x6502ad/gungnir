@@ -1,21 +1,30 @@
 <!doctype html>
 <html lang="en">
 <head>
+	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Gungnir</title>
 </head>
+<body>
 
 <h1>Upload new File</h1>
-<form action="/upload" method=post enctype=multipart/form-data>
-	<input type=file name=file required>
-	<input type=submit value=Upload>
+<form action="/upload" method="post" enctype="multipart/form-data">
+	<input type="file" name="file" required>
+	<input type="submit" value="Upload">
 </form>
-
 
 <h2>Uploaded Files</h2>
 
-<ul id="list">
-</ul>
+<table border="1">
+	<thead>
+		<tr>
+			<th>Filename</th>
+			<th>Size (KB)</th>
+			<th>Uploaded</th>
+		</tr>
+	</thead>
+	<tbody id="list"></tbody>
+</table>
 
 <script>
 	fetch('/filelist')
@@ -23,14 +32,25 @@
 	.then(files => {
 		const list = document.getElementById('list');
 		for (const name of files) {
-			const file = document.createElement('li');
+			const row = document.createElement('tr');
 
+			const nameCell = document.createElement('td');
 			const link = document.createElement('a');
 			link.href = '/download/' + name.filename;
 			link.textContent = name.filename;
-			file.append(link);
+			nameCell.append(link);
 
-			list.append(file);
+			const sizeCell = document.createElement('td');
+			sizeCell.textContent = name.size_kb;
+
+			const dateCell = document.createElement('td');
+			dateCell.textContent = name.upload_time;
+
+			row.append(nameCell, sizeCell, dateCell);
+			list.append(row);
 		}
 	});
 </script>
+
+</body>
+</html>

@@ -17,10 +17,14 @@ https://gungnir-4cjd.onrender.com/
 test and report issues and give feedback on what we can add or remove
 
 ## to-do queue
-* [ ] display all data on board. not just names, but size and date (Zaur)
 * [ ] add dummy text to filename.
-    when two files with same name are posted, server gives the message of 
-    'This file name exists'. handle this so, people don't have to see this
+
+when two files with same name are posted, server gives the message of 
+'This file name exists'. handle this so, people don't have to see this
+
+* [ ] display all data on board. not just names, but size and date (Zaur)
+    * [x] insert into <table>.
+    * [ ] size is in bytes and date is in unix millies. add support for it
 
 ## done
 * [x] read file from user and save it
