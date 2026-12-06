@@ -19,8 +19,8 @@ test and report issues and give feedback on what we can add or remove
 ## to-do queue
 * [ ] write filelist to a file to reduce server overhead (Iqbal)
 * [ ] new route for cache file (0x6502ad)
-* [ ] display all data on board. not just names, but size and date (Zaur)
-    * [ ] insert into <table>.
+* [x] display all data on board. not just names, but size and date (Zaur)
+    * [x] insert into <table>.
     * [ ] in future, size will be in bytes and date will be in unix millies. add support for it
 
 ## done
