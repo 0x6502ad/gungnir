@@ -22,9 +22,6 @@ test and report issues and give feedback on what we can add or remove
 when two files with same name are posted, server gives the message of 
 'This file name exists'. handle this so, people don't have to see this
 
-* [ ] display all data on board. not just names, but size and date (Zaur)
-    * [x] insert into <table>.
-    * [ ] size is in bytes and date is in unix millies. add support for it
 
 ## done
 * [x] read file from user and save it
@@ -34,6 +31,9 @@ when two files with same name are posted, server gives the message of
 * [x] write filelist to a file to reduce server overhead (Iqbal)
 * [x] new route for cache file (0x6502ad)
 * [x] split functions to modules and routes to blueprints (0x6502ad)
+* [x] display all data on board. not just names, but size and date (Zaur)
+    * [x] insert into <table>.
+    * [x] size is in bytes and date is in unix millies. add support for it
 
 ## we consider
 * [ ] _(might be)_ register
