@@ -19,7 +19,7 @@
 	<thead>
 		<tr>
 			<th>Filename</th>
-			<th>Size (KB)</th>
+			<th>Size</th>
 			<th>Uploaded</th>
 		</tr>
 	</thead>
@@ -30,7 +30,7 @@
 	function formatBytes(bytes) {
 		if (bytes === 0) return '0 Bytes';
 		const k = 1024;
-		const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+		const sizes = ['Bytes', 'KB', 'MB', 'GB'];
 		const i = Math.floor(Math.log(bytes) / Math.log(k));
 		return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 	}
@@ -52,7 +52,7 @@
 			sizeCell.textContent = formatBytes(name.size);
 
 			const dateCell = document.createElement('td');
-			dateCell.textContent = new Date(name.date).toLocaleString('en-GB');
+			dateCell.textContent = new Date(name.date).toLocaleString('ja-JP',{timeZone: 'Asia/Baku'});
 			
 			row.append(nameCell, sizeCell, dateCell);
 			list.append(row);
