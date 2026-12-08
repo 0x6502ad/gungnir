@@ -6,6 +6,26 @@ import os
 # gungnir modules
 from src.updateCache import updateCache
 
+#functions for changing to unique filename
+def decimalTo64mal(num):
+  # in the order of ascii
+  numberMap = (
+      '0123456789'
+      + '.'
+      + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+      + '_'
+      + 'abcdefghijklmnopqrstuvwxyz'
+  )
+
+  # 64 is the lenght of the array. it can be 63, 31, 69
+  string = ''
+  while num != 0:
+    string = numberMap[num % 64] + string
+    num = num // 64
+
+  return string
+
+
 
 uploadPage = Blueprint('uploadPage', __name__)
 
