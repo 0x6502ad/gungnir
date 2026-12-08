@@ -25,6 +25,14 @@ def decimalTo64mal(num):
 
   return string
 
+def unique_filename(filepath, filename):
+	stats=os.stat(filepath)
+	ms=int(stats.st_mtime * 1000)
+	converted_ms=decimalTo64mal(ms)
+
+	name,ext=os.path.splitext(filename)
+	return f'{name}_{converted_ms}{ext}'
+
 
 
 uploadPage = Blueprint('uploadPage', __name__)
@@ -48,14 +56,16 @@ def uploadFile():
 	filename = secure_filename(file.filename)
 	folder = current_app.config['UPLOAD_FOLDER'];
 
-	filepath = os.path.join(folder, filename);
-
-	if os.path.isfile(filepath):
-		return "<h1>This file name exists<h1>";
+	tmp_filepath = os.path.join(folder, f'.tmp_{filename}')  #creating temporary filename for replacing
 
 	if file:
-		file.save(filepath)
-
-		updateCache(current_app);
-
+		file.save(tmp_filepath)
+		
+		filename_new=unique_filename(tmp_filepath, filename)
+		
+		filepath=os.path.join(folder,filename_new)
+		
+		os.rename(tmp_filepath, filepath)
+		
+		updateCache(current_app)
 		return redirect('/')
