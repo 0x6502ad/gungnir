@@ -59,7 +59,7 @@ def test_filelist_route(tmp_path):
 
 	assert response.get_json() == [{
 	    'filename': 'test.txt',
-	    'date': mtime,
+	    'date': mtime * 1000,
 	    'size': 14,
 	}]
 
