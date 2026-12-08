@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '../'
 
 # Now we can import the 'app' object from our source code
 from src.app import app
-
+from src.uploadFile import decimalTo64mal, unique_filename
 
 def test_upload_post(tmp_path):
 	file_dir = app.config['UPLOAD_FOLDER']= os.path.join(str(tmp_path), 'files/')
@@ -89,3 +89,20 @@ def test_html_has_no_errors():
 
     parser = html5lib.HTMLParser(strict=True)
     parser.parse(html)   # raises ParseError if the HTML is broken
+
+
+def test_decimal_to_64mal():
+	assert decimalTo64mal(1) == '1'
+	assert decimalTo64mal(37) == '_'
+	assert decimalTo64mal(63) == 'z'
+	assert decimalTo64mal(1796540529) == '1f5U_F'
+
+
+def test_unique_filename(tmp_path):
+	test_file = tmp_path / 'test.txt'
+	test_file.write_bytes(b'i use arch btw')
+
+	mtime = os.stat(test_file).st_mtime
+	expected_encoded = decimalTo64mal(int(mtime*1000))	
+	
+	assert (unique_filename(str(test_file), 'test.txt')==f'test_{expected_encoded}.txt')
