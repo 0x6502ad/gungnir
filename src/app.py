@@ -1,6 +1,6 @@
 # libraries
 import os
-from flask import Flask, flash, redirect, request, url_for, jsonify, send_from_directory
+from flask import Flask, flash, redirect, request, url_for, jsonify, send_from_directory, render_template
 import json
 
 
@@ -40,6 +40,10 @@ def displayFile():
 @app.route('/download/<filename>')
 def download_file(filename):
 	return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
+
+@app.errorhandler(404)
+def not_found(e):
+    return render_template('404.html'), 404
 
 if __name__ == "__main__":
 	updateCache(app);

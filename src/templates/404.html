@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>404 - Page Not Found</title>
+	<style>
+		body {
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background: #000;
+	color: #0f0;
+	font-family: monospace;
+	padding: 20px;
+	}
+	#terminal { white-space: pre-wrap; }
+	#cursor {
+		animation: blink 1s step(1) infinite;
+	}
+
+	@keyframes blink {
+		50% { opacity: 0; }
+	}
+
+	.window {
+  width: 90%;
+  max-width: 800px;
+  background: #0c0c0c;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.titlebar {
+  background: #2d2d2d;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot { width: 12px; height: 12px; border-radius: 50%; }
+.red    { background: #ff5f56; }
+.yellow { background: #ffbd2e; }
+.green  { background: #27c93f; }
+
+.title {
+  margin-left: 10px;
+  color: #aaa;
+  font-size: 0.9rem;
+  font-family: monospace;
+}
+
+#terminal {
+  padding: 20px;
+  min-height: 250px;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 1.4rem;
+  line-height: 1.5;
+  color: #33ff66;
+  white-space: pre-wrap;
+}
+	</style>
+</head>
+<body>
+	<div class="window">
+  <div class="titlebar">
+    <span class="dot red"></span>
+    <span class="dot yellow"></span>
+    <span class="dot green"></span>
+    <span class="title">gungnir@odin: ~</span>
+  </div>
+  <div id="terminal"><span id="text"></span><span id="cursor">█</span></div>
+</div>
+
+	
+</body>
+<script>
+	const lines = [
+  "> searching for " + location.pathname + " ...",
+  "> asking Odin ...",
+  "> Odin says no.",
+  "ERROR 404"
+];
+
+const terminal = document.getElementById('text');
+let currentline = 0;
+
+function nextLine() {
+	if (currentline < lines.length) {
+		terminal.textContent += lines[currentline] + '\n';
+		currentline++;
+		setTimeout(nextLine, 1000); // adjust typing speed here
+	}
+}
+nextLine();
+
+</script>
+</html>

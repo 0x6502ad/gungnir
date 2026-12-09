@@ -18,7 +18,7 @@ test and report issues and give feedback on what we can add or remove
 
 ## to-do queue
 * [ ] add dummy text to filename.
-
+* [ ] download route should do something when the file doesn't exist, otherwise the error page never triggers.
 when two files with same name are posted, server gives the message of 
 'This file name exists'. handle this so, people don't have to see this
 
