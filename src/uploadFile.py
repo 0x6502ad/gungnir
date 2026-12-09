@@ -2,6 +2,7 @@
 from flask import Blueprint, request, current_app, redirect
 from werkzeug.utils import secure_filename
 import os
+import time
 
 # gungnir modules
 from src.updateCache import updateCache
@@ -25,13 +26,13 @@ def decimalTo64mal(num):
 
   return string
 
-def unique_filename(filepath, filename):
-	stats=os.stat(filepath)
-	ms=int(stats.st_mtime * 1000)
+def unique_filename(filename):
+	
+	ms=int(time.time()*1000)
 	converted_ms=decimalTo64mal(ms)
 
 	name,ext=os.path.splitext(filename)
-	return f'{name}_{converted_ms}{ext}'
+	return f'{name}-{converted_ms}{ext}'
 
 
 
@@ -56,16 +57,11 @@ def uploadFile():
 	filename = secure_filename(file.filename)
 	folder = current_app.config['UPLOAD_FOLDER'];
 
-	tmp_filepath = os.path.join(folder, f'.tmp_{filename}')  #creating temporary filename for replacing
-
 	if file:
-		file.save(tmp_filepath)
+		filename_new = unique_filename(filename)
+		filepath = os.path.join(folder, filename_new)
 		
-		filename_new=unique_filename(tmp_filepath, filename)
-		
-		filepath=os.path.join(folder,filename_new)
-		
-		os.rename(tmp_filepath, filepath)
+		file.save(filepath)
 		
 		updateCache(current_app)
 		return redirect('/')

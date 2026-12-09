@@ -25,8 +25,7 @@ def test_upload_post(tmp_path):
 	response = client.post(
 	    "/upload",
 	    data={"file": (io.BytesIO(b"i use arch btw"), "test.txt")},
-	    content_type="multipart/form-data"
-	)
+	    content_type="multipart/form-data")
 
 	assert response.status_code == 302
 	assert (tmp_path / os.path.join(file_dir, "test.txt")).read_bytes() == b"i use arch btw"
@@ -104,5 +103,5 @@ def test_unique_filename(tmp_path):
 
 	mtime = os.stat(test_file).st_mtime
 	expected_encoded = decimalTo64mal(int(mtime*1000))	
-	
+
 	assert (unique_filename(str(test_file), 'test.txt')==f'test_{expected_encoded}.txt')
