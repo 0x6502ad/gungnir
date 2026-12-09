@@ -9,22 +9,22 @@ from src.updateCache import updateCache
 
 #functions for changing to unique filename
 def decimalTo64mal(num):
-  # in the order of ascii
-  numberMap = (
-      '0123456789'
-      + '.'
-      + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-      + '_'
-      + 'abcdefghijklmnopqrstuvwxyz'
-  )
+	# in the order of ascii
+	numberMap = (
+	    '0123456789' +
+	    '.' +
+	    'ABCDEFGHIJKLMNOPQRSTUVWXYZ' +
+	    '_' +
+	    'abcdefghijklmnopqrstuvwxyz'
+	)
 
-  # 64 is the lenght of the array. it can be 63, 31, 69
-  string = ''
-  while num != 0:
-    string = numberMap[num % 64] + string
-    num = num // 64
+	# 64 is the lenght of the array. it can be 63, 31, 69
+	string = ''
+	while num != 0:
+		string = numberMap[num % 64] + string
+		num = num // 64
 
-  return string
+	return string
 
 def unique_filename(filename):
 	
@@ -54,12 +54,19 @@ def uploadFile():
 	if file.filename == '':
 		return "<h1>No selected file</h1>";
 
-	filename = secure_filename(file.filename)
 	folder = current_app.config['UPLOAD_FOLDER'];
 
 	if file:
-		filename_new = unique_filename(filename)
-		filepath = os.path.join(folder, filename_new)
+		filename = secure_filename(file.filename)
+
+		# second secure_filename is for just in case. if somehow
+		# unique_filename can cause some problem
+		filename = secure_filename(unique_filename(filename))
+
+		filepath = os.path.join(folder, filename)
+
+		if os.path.isfile(filepath):
+			return "<h1>This file name exists<h1>";
 		
 		file.save(filepath)
 		
