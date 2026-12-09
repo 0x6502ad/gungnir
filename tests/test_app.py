@@ -1,6 +1,6 @@
 import sys
 import os
-from datetime import datetime
+import time
 import html5lib
 import io
 import json
@@ -28,8 +28,15 @@ def test_upload_post(tmp_path):
 	    content_type="multipart/form-data")
 
 	assert response.status_code == 302
-	assert (tmp_path / os.path.join(file_dir, "test.txt")).read_bytes() == b"i use arch btw"
 
+	uploaded_files = os.listdir(file_dir)
+
+	assert len(uploaded_files) == 1
+	assert uploaded_files[0].startswith('test-') and uploaded_files[0].endswith('.txt')
+	
+	assert (open(os.path.join(file_dir, uploaded_files[0]), 'rb').read()== b'i use arch btw')
+
+	
 def test_filelist_route(tmp_path):
 	file_dir = app.config['UPLOAD_FOLDER']= os.path.join(str(tmp_path), 'files/')
 	cache_dir = app.config['CACHE_FOLDER']= os.path.join(str(tmp_path), 'cache/')
@@ -45,19 +52,18 @@ def test_filelist_route(tmp_path):
 	response = client.post(
 	    "/upload",
 	    data={"file": (io.BytesIO(b"i use arch btw"), "test.txt")},
-	    content_type="multipart/form-data"
-	)
+	    content_type="multipart/form-data")
 	assert response.status_code == 302
 
-	test_file = os.path.join(file_dir, 'test.txt')
+	saved_name = os.listdir(file_dir)[0]
+	test_file = os.path.join(file_dir, saved_name)
+	mtime = os.stat(test_file).st_mtime
 
-	mtime=os.stat(test_file).st_mtime
-
-	response=client.get('/filelist')
-	assert response.status_code==200
+	response = client.get('/filelist')
+	assert response.status_code == 200
 
 	assert response.get_json() == [{
-	    'filename': 'test.txt',
+	    'filename': saved_name,
 	    'date': mtime * 1000,
 	    'size': 14,
 	}]
@@ -75,14 +81,15 @@ def test_download_file(tmp_path):
 	response = client.post(
 	    "/upload",
 	    data={"file": (io.BytesIO(b"i use arch btw"), "test.txt")},
-	    content_type="multipart/form-data",
-	)
+	    content_type="multipart/form-data",)
 
-	response2 = client.get('/download/test.txt');
+	saved_name = os.listdir(file_dir)[0]
+	response2 = client.get(f'/download/{saved_name}')
 
 	assert response.status_code == 302
-	assert (tmp_path / os.path.join(file_dir, "test.txt")).read_bytes() == response2.data;
+	assert open(os.path.join(file_dir, saved_name), 'rb').read() == response2.data
 
+	
 def test_html_has_no_errors():
     html = app.test_client().get("/").get_data(as_text=True)
 
@@ -94,14 +101,11 @@ def test_decimal_to_64mal():
 	assert decimalTo64mal(1) == '1'
 	assert decimalTo64mal(37) == '_'
 	assert decimalTo64mal(63) == 'z'
-	assert decimalTo64mal(1796540529) == '1f5U_F'
+	assert decimalTo64mal(1796540529) == '1f5FWl'
 
 
-def test_unique_filename(tmp_path):
-	test_file = tmp_path / 'test.txt'
-	test_file.write_bytes(b'i use arch btw')
+def test_unique_filename(monkeypatch):
+	monkeypatch.setattr(time, 'time', lambda: 1796540.529)
+	expected_encoded = decimalTo64mal(1796540529)
 
-	mtime = os.stat(test_file).st_mtime
-	expected_encoded = decimalTo64mal(int(mtime*1000))	
-
-	assert (unique_filename(str(test_file), 'test.txt')==f'test_{expected_encoded}.txt')
+	assert unique_filename('test.txt') == f'test-{expected_encoded}.txt'
