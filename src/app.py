@@ -9,6 +9,7 @@ import json
 from src.uploadFile import uploadPage
 
 from src.cacheObject import Cache
+from src.fileObject import File
 
 
 app = Flask(__name__)
@@ -45,7 +46,7 @@ def download_file(group, filename):
 	return send_from_directory(folder, filename)
 
 if __name__ == "__main__":
-	cache = Cache();
-	cache.setApp(app);
+	Cache().setApp(app);
+	File().setApp(app);
 	app.run(host="0.0.0.0", port=5000)
 
