@@ -1,64 +1,55 @@
 <!doctype html>
 <html lang="en">
 <head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Gungnir</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gungnir</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#121212;font-family:Consolas,Menlo,monospace}
+.window{width:90%;max-width:900px;background:#181818;border:1px solid #2b2b2b;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px #0008}
+.titlebar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1f1f1f;border-bottom:1px solid #2b2b2b}
+.dot{width:12px;height:12px;border-radius:50%}
+.title{margin-left:10px;color:#7a7a7a;font-size:.9rem}
+#terminal{padding:20px;min-height:250px;font-size:1rem;line-height:1.7;color:#ccc}
+.u{color:#89d185}.p{color:#75beff}.m{color:#7a7a7a}.s{color:#dcdcaa}.d{color:#9cdcfe}
+button,label{font:inherit;color:#ccc;background:none;border:1px solid #3c3c3c;border-radius:3px;padding:0 8px;cursor:pointer}
+input{display:none}
+td{padding-right:18px}
+a{color:#e7e7e7}
+</style>
 </head>
 <body>
-
-<h1>Upload new File</h1>
-<form action="/upload" method="post" enctype="multipart/form-data">
-	<input type="file" name="file" required>
-	<input type="submit" value="Upload">
-</form>
-
-<h2>Uploaded Files</h2>
-
-<table border="1">
-	<thead>
-		<tr>
-			<th>Filename</th>
-			<th>Size</th>
-			<th>Uploaded</th>
-		</tr>
-	</thead>
-	<tbody id="list"></tbody>
-</table>
-
+<div class="window">
+	<div class="titlebar">
+		<span class="dot" style="background:#e0605a"></span>
+		<span class="dot" style="background:#d9a84a"></span>
+		<span class="dot" style="background:#5fb760"></span>
+		<span class="title">gungnir@odin: ~</span>
+	</div>
+	<div id="terminal">
+		<form action="/upload" method="post" enctype="multipart/form-data">
+			<span class="u">odin@gungnir</span>:<span class="p">~</span>$ upload
+			<label>choose file<input type="file" name="file" onchange="f.textContent=this.files[0]?.name||'no file'"></label>
+			<span id="f" class="m">no file</span>
+			<button>upload</button>
+		</form>
+		<br><span class="u">odin@gungnir</span>:<span class="p">~</span>$ ls -lh
+		<table id="list"></table>
+	</div>
+</div>
 <script>
-	function formatBytes(bytes) {
-		if (bytes === 0) return '0 B';
-		const k = 1024;
-		const sizes = ['B', 'KB', 'MB', 'GB'];
-		const i = Math.floor(Math.log(bytes) / Math.log(k));
-		return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+const size = b => { if (!b) return '0 B'; const i = Math.floor(Math.log(b) / Math.log(1024)); return +(b / 1024 ** i).toFixed(2) + ' ' + ['B','KB','MB','GB'][i]; };
+fetch('/filelist').then(r => r.json()).then(files => {
+	for (const x of files) {
+		const r = list.insertRow();
+		r.insertCell().className = 's'; r.cells[0].textContent = size(x.size);
+		r.insertCell().className = 'd'; r.cells[1].textContent = new Date(x.date).toLocaleString('ja-JP', {timeZone: 'Asia/Baku'});
+		const a = document.createElement('a');
+		a.href = '/download/' + encodeURIComponent(x.filename);
+		a.textContent = x.filename;
+		r.insertCell().append(a);
 	}
-
-	fetch('/filelist')
-	.then(response => response.json())
-	.then(files => {
-		const list = document.getElementById('list');
-		for (const name of files) {
-			const row = document.createElement('tr');
-
-			const nameCell = document.createElement('td');
-			const link = document.createElement('a');
-			link.href = '/download/' + name.filename;
-			link.textContent = name.filename;
-			nameCell.append(link);
-
-			const sizeCell = document.createElement('td');
-			sizeCell.textContent = formatBytes(name.size);
-
-			const dateCell = document.createElement('td');
-			dateCell.textContent = new Date(name.date).toLocaleString('ja-JP',{timeZone: 'Asia/Baku'});
-			
-			row.append(nameCell, sizeCell, dateCell);
-			list.append(row);
-		}
-	});
+});
 </script>
-
 </body>
 </html>
