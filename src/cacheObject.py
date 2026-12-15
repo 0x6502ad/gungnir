@@ -19,11 +19,13 @@ class Cache:
 		self.upload = app.config['UPLOAD_FOLDER'];
 		self.cache  = app.config['CACHE_FOLDER'];
 
-	def updateCache(self):
+	def updateCache(self, group):
 		entries = [];
 
-		for filename in os.listdir(self.upload):
-			filepath=os.path.join(self.upload, filename)
+		folder = os.path.join(self.upload, group);
+
+		for filename in os.listdir(folder):
+			filepath=os.path.join(folder, filename)
 
 			if os.path.isfile(filepath):
 				#get file metadata

@@ -46,14 +46,15 @@ class File:
 		name,ext=os.path.splitext(filename)
 		return f'{name}-{converted_ms}{ext}'
 
-	def saveFile(self, file):
+	def saveFile(self, file, group):
 		filename = secure_filename(file.filename)
 
 		# second secure_filename is for just in case. if somehow
 		# unique_filename can cause some problem
-		filename = secure_filename(self.unique_filename(filename))
+		filename = secure_filename(self.unique_filename(filename));
+		group = secure_filename(group);
 
-		filepath = os.path.join(self.upload, filename)
+		filepath = os.path.join(self.upload, group, filename)
 
 		if os.path.isfile(filepath):
 			return;

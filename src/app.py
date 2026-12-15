@@ -19,12 +19,16 @@ app.register_blueprint(uploadPage);
 UPLOAD_FOLDER = os.path.join(app.instance_path, 'files/')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
+GENERAL_GROUP_FOLDER = os.path.join(UPLOAD_FOLDER, 'general/')
+os.makedirs(GENERAL_GROUP_FOLDER, exist_ok=True)
+
 CACHE_FOLDER = os.path.join(app.instance_path, 'cache/')
 os.makedirs(CACHE_FOLDER, exist_ok=True)
 
 
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['CACHE_FOLDER'] = CACHE_FOLDER
+app.config['GENERAL_GROUP_FOLDER'] = GENERAL_GROUP_FOLDER
 
 
 @app.route('/')
@@ -40,13 +44,15 @@ def displayFile():
 	return send_from_directory(app.config["CACHE_FOLDER"], 'filelist.json')
 
 
-@app.route('/download/<group>/<filename>')
-def download_file(group, filename):
-	folder = os.path.join(app.config["UPLOAD_FOLDER"], group);
-	return send_from_directory(folder, filename)
+@app.route('/download/<filename>')
+def download_file(filename):
+	return send_from_directory(app.config['GENERAL_GROUP_FOLDER'], filename)
 
 if __name__ == "__main__":
-	Cache().setApp(app);
+	cache = Cache();
+	cache.setApp(app);
+	cache.updateCache('general');
+	
 	File().setApp(app);
 	app.run(host="0.0.0.0", port=5000)
 

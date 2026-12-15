@@ -4,12 +4,8 @@ import os
 import time
 
 # gungnir modules
-#from src.updateCache import updateCache
 from src.cacheObject import Cache
 from src.fileObject import File
-
-#functions for changing to unique filename
-
 
 uploadPage = Blueprint('uploadPage', __name__)
 
@@ -31,9 +27,9 @@ def uploadFile():
 
 	if file:
 		fileObject = File();
-		fileObject.saveFile(file);
+		fileObject.saveFile(file, 'general');
 		
 		cache = Cache();
-		cache.updateCache();
+		cache.updateCache('general');
 		
 		return redirect('/')
