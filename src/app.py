@@ -37,9 +37,10 @@ def displayFile():
 	return send_from_directory(app.config["CACHE_FOLDER"], 'filelist.json')
 
 
-@app.route('/download/<filename>')
-def download_file(filename):
-	return send_from_directory(app.config["UPLOAD_FOLDER"], filename)
+@app.route('/download/<group>/<filename>')
+def download_file(group, filename):
+	folder = os.path.join(app.config["UPLOAD_FOLDER"], group);
+	return send_from_directory(folder, filename)
 
 if __name__ == "__main__":
 	updateCache(app);
