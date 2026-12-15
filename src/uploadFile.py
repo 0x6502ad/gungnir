@@ -5,7 +5,8 @@ import os
 import time
 
 # gungnir modules
-from src.updateCache import updateCache
+#from src.updateCache import updateCache
+from src.cacheObject import Cache
 
 #functions for changing to unique filename
 def decimalTo64mal(num):
@@ -69,6 +70,8 @@ def uploadFile():
 			return "<h1>This file name exists<h1>";
 		
 		file.save(filepath)
+		cache = Cache();
+
+		cache.updateCache();
 		
-		updateCache(current_app)
 		return redirect('/')

@@ -5,8 +5,10 @@ import json
 
 
 # gungnir modules
-from src.updateCache import updateCache
+#from src.updateCache import updateCache
 from src.uploadFile import uploadPage
+
+from src.cacheObject import Cache
 
 
 app = Flask(__name__)
@@ -43,6 +45,7 @@ def download_file(group, filename):
 	return send_from_directory(folder, filename)
 
 if __name__ == "__main__":
-	updateCache(app);
+	cache = Cache();
+	cache.setApp(app);
 	app.run(host="0.0.0.0", port=5000)
 
