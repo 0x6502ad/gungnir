@@ -9,12 +9,12 @@ from src.fileObject import File
 
 uploadPage = Blueprint('uploadPage', __name__)
 
-@uploadPage.route('/upload', methods=['GET'])
-def whyAreYouHere():
+@uploadPage.route('/upload/<groupname>', methods=['GET'])
+def whyAreYouHere(groupname):
 	return "It is such a shame to come here empty handed"
 
-@uploadPage.route('/upload', methods=['POST'])
-def uploadFile():
+@uploadPage.route('/upload/<groupname>', methods=['POST'])
+def uploadFile(groupname):
 	# check if the post request has the file part
 	if 'file' not in request.files:
 		return '<h1>No file part</h1>'
@@ -27,9 +27,10 @@ def uploadFile():
 
 	if file:
 		fileObject = File();
-		fileObject.saveFile(file, 'general');
+		groupname = fileObject.secName(groupname);
+
+		fileObject.saveFile(file, groupname);
 		
-		cache = Cache();
-		cache.updateCache('general');
+		Cache().updateCache(groupname);
 		
 		return redirect('/')
