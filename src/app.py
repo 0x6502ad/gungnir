@@ -33,12 +33,15 @@ def index():
 	return send_from_directory(app.root_path, 'index.html');
 
 
-@app.route('/filelist')
-def displayFile():
+@app.route('/filelist/<groupname>')
+def displayFile(groupname):
 	# in here filelist json can be absent and return 404.
 	# this case is handled in if __name__. However when testing, that
 	# line does not run
-	return send_from_directory(app.config["CACHE_FOLDER"], 'filelist.json')
+
+	# TODO. implement getCacheFolder in cacheObject singleton
+	folder = Cache().getCacheFolder();
+	return send_from_directory(folder, File().secName(groupname + '.json'))
 
 
 @app.route('/download/<groupname>/<filename>')
