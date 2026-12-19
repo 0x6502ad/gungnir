@@ -19,8 +19,6 @@ app.register_blueprint(uploadPage);
 UPLOAD_FOLDER = os.path.join(app.instance_path, 'files/')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-GENERAL_GROUP_FOLDER = os.path.join(UPLOAD_FOLDER, 'general/')
-os.makedirs(GENERAL_GROUP_FOLDER, exist_ok=True)
 
 CACHE_FOLDER = os.path.join(app.instance_path, 'cache/')
 os.makedirs(CACHE_FOLDER, exist_ok=True)
@@ -28,7 +26,6 @@ os.makedirs(CACHE_FOLDER, exist_ok=True)
 
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['CACHE_FOLDER'] = CACHE_FOLDER
-app.config['GENERAL_GROUP_FOLDER'] = GENERAL_GROUP_FOLDER
 
 
 @app.route('/')
@@ -44,9 +41,11 @@ def displayFile():
 	return send_from_directory(app.config["CACHE_FOLDER"], 'filelist.json')
 
 
-@app.route('/download/<filename>')
-def download_file(filename):
-	return send_from_directory(app.config['GENERAL_GROUP_FOLDER'], filename)
+@app.route('/download/<groupname>/<filename>')
+def download_file(groupname, filename):
+	# TODO. implement getGroupFolder in fileObject singleton
+	folder = File().getGroupFolder(groupname);
+	return send_from_directory(folder, filename);
 
 @app.errorhandler(404)
 def not_found(e):
