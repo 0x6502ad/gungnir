@@ -1,5 +1,6 @@
 import os
 import json
+from werkzeug.utils import secure_filename
 
 class Cache:
 	app    = None;
@@ -21,8 +22,10 @@ class Cache:
 
 	def updateCache(self, group):
 		entries = [];
+		group = secure_filename(group);
 
 		folder = os.path.join(self.upload, group);
+		os.makedirs(folder, exist_ok=True);
 
 		for filename in os.listdir(folder):
 			filepath=os.path.join(folder, filename)
@@ -37,8 +40,8 @@ class Cache:
 				    'date':(stats.st_mtime * 1000),
 				    'size':stats.st_size
 				});
-
-			# there used to be comment in here.
+		#now we write json file seperate for each group
+		cache_file =('filelist.json' if group == 'general' else f'{group}_filelist.json')
 
 		with open(os.path.join(self.cache, 'filelist.json') , 'w') as f:
 			json.dump(entries, f)
