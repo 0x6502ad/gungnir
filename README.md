@@ -17,19 +17,11 @@ https://gungnir-4cjd.onrender.com/
 test and report issues and give feedback on what we can add or remove
 
 ## to-do queue
-<<<<<<< HEAD
-* [ ] add dummy text to filename.
-* [ ] download route should do something when the file doesn't exist, otherwise the error page never triggers.
-when two files with same name are posted, server gives the message of 
-'This file name exists'. handle this so, people don't have to see this
-
-=======
-* [ ] create same themed UI for new private group adding and group pages (agan frontend: Zaur)
 * [ ] change uploadFile to support different groups.
 * [ ] change index so that it supports groups
->>>>>>> 8149834a5e5cfc7a3afe020b2a58bbc73dafa049
 
 ## done
+* [x] create same themed UI for new private group adding and group pages (frontend: Zaur)
 * [x] create a simple theme that fits all pages, upload, dashboard, 404. (frontend: Zaur)
 * [x] create routing for different groups. (backend: 0x6502ad and Igbal)
 * [x] read file from user and save it

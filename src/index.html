@@ -12,7 +12,8 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#12121
 .title{margin-left:10px;color:#7a7a7a;font-size:.9rem}
 #terminal{padding:20px;min-height:250px;font-size:1rem;line-height:1.7;color:#ccc}
 .u{color:#89d185}.p{color:#75beff}.m{color:#7a7a7a}.s{color:#dcdcaa}.d{color:#9cdcfe}
-button,label{font:inherit;color:#ccc;background:none;border:1px solid #3c3c3c;border-radius:3px;padding:0 8px;cursor:pointer}
+button,label,select{font:inherit;color:#ccc;background:none;border:1px solid #3c3c3c;border-radius:3px;padding:0 8px;cursor:pointer}
+option{background:#181818}
 input{display:none}
 td{padding-right:18px}
 a{color:#e7e7e7}
@@ -27,29 +28,155 @@ a{color:#e7e7e7}
 		<span class="title">gungnir@odin: ~</span>
 	</div>
 	<div id="terminal">
-		<form action="/upload" method="post" enctype="multipart/form-data">
+		<form id="upload-form" action="/upload" method="post" enctype="multipart/form-data">
 			<span class="u">odin@gungnir</span>:<span class="p">~</span>$ upload
-			<label>choose file<input type="file" name="file" onchange="f.textContent=this.files[0]?.name||'no file'"></label>
-			<span id="f" class="m">no file</span>
+			<label>choose file<input id="file-input" type="file" name="file"></label>
+			<span id="chosen-file" class="m">no file</span>
 			<button>upload</button>
+			<span class="m">to</span>
+			<select id="upload-group"></select>
 		</form>
 		<br><span class="u">odin@gungnir</span>:<span class="p">~</span>$ ls -lh
-		<table id="list"></table>
+		<select id="list-group"></select>
+		<table id="file-table"></table>
 	</div>
 </div>
 <script>
-const size = b => { if (!b) return '0 B'; const i = Math.floor(Math.log(b) / Math.log(1024)); return +(b / 1024 ** i).toFixed(2) + ' ' + ['B','KB','MB','GB'][i]; };
-fetch('/filelist').then(r => r.json()).then(files => {
-	for (const x of files) {
-		const r = list.insertRow();
-		r.insertCell().className = 's'; r.cells[0].textContent = size(x.size);
-		r.insertCell().className = 'd'; r.cells[1].textContent = new Date(x.date).toLocaleString('ja-JP', {timeZone: 'Asia/Baku'});
-		const a = document.createElement('a');
-		a.href = '/download/' + encodeURIComponent(x.filename);
-		a.textContent = x.filename;
-		r.insertCell().append(a);
+const uploadForm = document.getElementById('upload-form');
+const fileInput = document.getElementById('file-input');
+const chosenFile = document.getElementById('chosen-file');
+const uploadSelect = document.getElementById('upload-group');
+const listSelect = document.getElementById('list-group');
+const fileTable = document.getElementById('file-table');
+
+// group that the upload form is currently sending to
+let currentUploadGroup = 'general';
+
+function formatSize(bytes) {
+	if (bytes === 0) return '0 B';
+
+	const units = ['B', 'KB', 'MB', 'GB'];
+	const i = Math.floor(Math.log(bytes) / Math.log(1024));
+	const value = bytes / Math.pow(1024, i);
+
+	return parseFloat(value.toFixed(2)) + ' ' + units[i];
+}
+
+
+// asks for the password and unlocks the group, returns true if it worked
+async function unlockGroup(group) {
+	const password = prompt('Password for ' + group + ':');
+	if (password === null) return false;
+
+	const response = await fetch('/' + encodeURIComponent(group), {
+		method: 'POST',
+		body: new URLSearchParams({ password: password })
+	});
+
+	return response.ok;
+}
+
+
+// returns the file list of a group, or null if we have no access
+async function getFiles(group) {
+	const url = '/filelist/' + encodeURIComponent(group);
+	let response = await fetch(url);
+
+	// 403 means the group is locked, so unlock it and try again
+	if (response.status === 403) {
+		const unlocked = await unlockGroup(group);
+		if (!unlocked) return null;
+
+		response = await fetch(url);
 	}
-});
+
+	if (!response.ok) return null;
+	return response.json();
+}
+
+
+// fills the table with the files of a group
+async function showFiles(group) {
+	fileTable.innerHTML = '';
+
+	const files = await getFiles(group);
+	if (files === null) {
+		fileTable.insertRow().insertCell().textContent = 'permission denied';
+		return;
+	}
+
+	for (const file of files) {
+		const row = fileTable.insertRow();
+
+		const sizeCell = row.insertCell();
+		sizeCell.className = 's';
+		sizeCell.textContent = formatSize(file.size);
+
+		const dateCell = row.insertCell();
+		dateCell.className = 'd';
+		dateCell.textContent = new Date(file.date).toLocaleString('ja-JP', { timeZone: 'Asia/Baku' });
+
+		const link = document.createElement('a');
+		link.href = '/download/' + encodeURIComponent(group) + '/' + encodeURIComponent(file.filename);
+		link.textContent = file.filename;
+		row.insertCell().append(link);
+	}
+}
+
+
+// points the upload form to the chosen group
+async function changeUploadGroup(group) {
+	// general has no password, other groups must be unlocked first
+	if (group !== 'general') {
+		const files = await getFiles(group);
+
+		if (files === null) {
+			alert('Could not open ' + group);
+			uploadSelect.value = currentUploadGroup;
+			return;
+		}
+	}
+
+	currentUploadGroup = group;
+	uploadForm.action = '/upload/' + encodeURIComponent(group) + '/';
+}
+
+
+async function start() {
+	const response = await fetch('/groups');
+	const groups = await response.json();
+
+	for (const group of groups) {
+		uploadSelect.add(new Option(group.name));
+		listSelect.add(new Option(group.name));
+	}
+
+	// on /vids start with vids selected, on / start with general
+	let startGroup = decodeURIComponent(location.pathname.slice(1));
+	const groupNames = groups.map(group => group.name);
+	if (!groupNames.includes(startGroup)) {
+		startGroup = 'general';
+	}
+
+	uploadSelect.value = startGroup;
+	listSelect.value = startGroup;
+	changeUploadGroup(startGroup);
+	showFiles(startGroup);
+}
+
+
+fileInput.onchange = () => {
+	if (fileInput.files.length > 0) {
+		chosenFile.textContent = fileInput.files[0].name;
+	} else {
+		chosenFile.textContent = 'no file';
+	}
+};
+
+uploadSelect.onchange = () => changeUploadGroup(uploadSelect.value);
+listSelect.onchange = () => showFiles(listSelect.value);
+
+start();
 </script>
 </body>
 </html>
