@@ -5,17 +5,96 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gungnir</title>
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#121212;font-family:Consolas,Menlo,monospace}
-.window{width:90%;max-width:900px;background:#181818;border:1px solid #2b2b2b;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px #0008}
-.titlebar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1f1f1f;border-bottom:1px solid #2b2b2b}
-.dot{width:12px;height:12px;border-radius:50%}
-.title{margin-left:10px;color:#7a7a7a;font-size:.9rem}
-#terminal{padding:20px;min-height:250px;font-size:1rem;line-height:1.7;color:#ccc}
-.u{color:#89d185}.p{color:#75beff}.m{color:#7a7a7a}.s{color:#dcdcaa}.d{color:#9cdcfe}
-button,label{font:inherit;color:#ccc;background:none;border:1px solid #3c3c3c;border-radius:3px;padding:0 8px;cursor:pointer}
-input{display:none}
-td{padding-right:18px}
-a{color:#e7e7e7}
+body {
+	margin: 0;
+	min-height: 100vh;
+	display: grid;
+	place-items: center;
+	background: #121212;
+	font-family: Consolas, Menlo, monospace
+}
+
+.window {
+	width: 90%;
+	max-width: 900px;
+	background: #181818;
+	border: 1px solid #2b2b2b;
+	border-radius: 10px;
+	overflow: hidden;
+	box-shadow: 0 20px 60px #0008
+}
+
+.titlebar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 14px;
+	background: #1f1f1f;
+	border-bottom: 1px solid #2b2b2b
+}
+
+.dot {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%
+}
+
+.title {
+	margin-left: 10px;
+	color: #7a7a7a;
+	font-size: .9rem
+}
+
+#terminal {
+	padding: 20px;
+	min-height: 250px;
+	font-size: 1rem;
+	line-height: 1.7;
+	color: #ccc
+}
+
+.u {
+	color: #89d185
+}
+
+.p {
+	color: #75beff
+}
+
+.m {
+	color: #7a7a7a
+}
+
+.s {
+	color: #dcdcaa
+}
+
+.d {
+	color: #9cdcfe
+}
+
+button,
+label {
+	font: inherit;
+	color: #ccc;
+	background: none;
+	border: 1px solid #3c3c3c;
+	border-radius: 3px;
+	padding: 0 8px;
+	cursor: pointer
+}
+
+input {
+	display: none
+}
+
+td {
+	padding-right: 18px
+}
+
+a {
+	color: #e7e7e7
+}
 </style>
 </head>
 <body>
@@ -27,7 +106,7 @@ a{color:#e7e7e7}
 		<span class="title">gungnir@odin: ~</span>
 	</div>
 	<div id="terminal">
-		<form action="/upload" method="post" enctype="multipart/form-data">
+		<form action="/upload/general" method="post" enctype="multipart/form-data">
 			<span class="u">odin@gungnir</span>:<span class="p">~</span>$ upload
 			<label>choose file<input type="file" name="file" onchange="f.textContent=this.files[0]?.name||'no file'"></label>
 			<span id="f" class="m">no file</span>
@@ -39,13 +118,13 @@ a{color:#e7e7e7}
 </div>
 <script>
 const size = b => { if (!b) return '0 B'; const i = Math.floor(Math.log(b) / Math.log(1024)); return +(b / 1024 ** i).toFixed(2) + ' ' + ['B','KB','MB','GB'][i]; };
-fetch('/filelist').then(r => r.json()).then(files => {
+fetch('/filelist/general').then(r => r.json()).then(files => {
 	for (const x of files) {
 		const r = list.insertRow();
 		r.insertCell().className = 's'; r.cells[0].textContent = size(x.size);
 		r.insertCell().className = 'd'; r.cells[1].textContent = new Date(x.date).toLocaleString('ja-JP', {timeZone: 'Asia/Baku'});
 		const a = document.createElement('a');
-		a.href = '/download/' + encodeURIComponent(x.filename);
+		a.href = '/download/general/' + encodeURIComponent(x.filename);
 		a.textContent = x.filename;
 		r.insertCell().append(a);
 	}
