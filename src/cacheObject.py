@@ -13,10 +13,10 @@ class Cache:
 			cls._instance = super().__new__(cls)
 		return cls._instance
 
-	def setUpload(self, upload);
-		self.upload = cache;
+	def setUpload(self, upload):
+		self.upload = upload;
 
-	def setCache(self, upload);
+	def setCache(self, cache):
 		self.cache  = cache;
 
 	def updateCache(self, group):
