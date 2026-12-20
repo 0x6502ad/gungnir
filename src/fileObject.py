@@ -46,6 +46,13 @@ class File:
 		name,ext=os.path.splitext(filename)
 		return f'{name}-{converted_ms}{ext}'
 
+	def secName(self, name):
+		return secure_filename(name)
+
+
+	def getGroupFolder(self, group):
+		return os.path.join(self.upload, self.secName(group))
+
 	def saveFile(self, file, group):
 		filename = secure_filename(file.filename)
 
@@ -53,6 +60,9 @@ class File:
 		# unique_filename can cause some problem
 		filename = secure_filename(self.unique_filename(filename));
 		group = secure_filename(group);
+
+		group_folder = os.path.join(self.upload, group)
+		os.makedirs(group_folder, exist_ok=True)
 
 		filepath = os.path.join(self.upload, group, filename)
 
