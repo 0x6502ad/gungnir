@@ -117,12 +117,22 @@ a {
 	</div>
 </div>
 <script>
-const size = b => { if (!b) return '0 B'; const i = Math.floor(Math.log(b) / Math.log(1024)); return +(b / 1024 ** i).toFixed(2) + ' ' + ['B','KB','MB','GB'][i]; };
+const size = b => { 
+	if (!b) return '0 B';
+	const i = Math.floor(Math.log(b) / Math.log(1024));
+	return +(b / 1024 ** i).toFixed(2) + ' ' + ['B','KB','MB','GB'][i]; 
+};
+
 fetch('/filelist/general').then(r => r.json()).then(files => {
 	for (const x of files) {
 		const r = list.insertRow();
-		r.insertCell().className = 's'; r.cells[0].textContent = size(x.size);
-		r.insertCell().className = 'd'; r.cells[1].textContent = new Date(x.date).toLocaleString('ja-JP', {timeZone: 'Asia/Baku'});
+		r.insertCell().className = 's';
+		r.cells[0].textContent = size(x.size);
+
+		r.insertCell().className = 'd';
+		r.cells[1].textContent = new Date(x.date)
+		    .toLocaleString('ja-JP', {timeZone: 'Asia/Baku'});
+
 		const a = document.createElement('a');
 		a.href = '/download/general/' + encodeURIComponent(x.filename);
 		a.textContent = x.filename;
