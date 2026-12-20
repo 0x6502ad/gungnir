@@ -14,8 +14,6 @@ def whyAreYouHere(groupname):
 	return "It is such a shame to come here empty handed"
 
 @uploadPage.route('/upload/<groupname>', methods=['POST'])
-@uploadPage.route('/upload/<groupname>/', methods=['POST'])
-
 def uploadFile(groupname):
 	# check if the post request has the file part
 	if 'file' not in request.files:
