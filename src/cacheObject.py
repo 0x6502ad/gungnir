@@ -40,8 +40,11 @@ class Cache:
 
 			# there used to be comment in here.
 
-		with open(os.path.join(self.cache, 'filelist.json') , 'w') as f:
-			json.dump(entries, f)
+		with open(os.path.join(self.cache, f'{group}.json') , 'w') as f:
+			json.dump(entries, f)    #now supports groups
+
+	def getCacheFolder(self):    #saving group's cache in its json file , not in filelist
+		return self.cache
 
 	def appendGroup(self, group):
 		filepath=os.path.join(self.cache, 'grouplist.json')
@@ -51,7 +54,10 @@ class Cache:
 			with open(filepath, 'r') as f:
 				groups=json.load(f)
 
-		groups.append({'name': group})
+		if not any(g.get('name')==group for g in groups):  #preventing dublicates in appendGroup
+			groups.append({'name': group})
+			with open(filepath, 'w') as f:
+				json.dump(groups, f)
 
 		with open(filepath, 'w') as f:
 			json.dump(groups, f)
