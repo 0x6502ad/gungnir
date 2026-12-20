@@ -4,7 +4,6 @@ import os
 import time
 
 class File:
-	app    = None;
 	upload = None;
 
 	_instance = None
@@ -15,9 +14,8 @@ class File:
 			cls._instance = super().__new__(cls)
 		return cls._instance
 
-	def setApp(self, app):
-		self.app = app;
-		self.upload = app.config['UPLOAD_FOLDER'];
+	def setUpload(self, upload):
+		self.upload = upload;
 
 	#functions for changing to unique filename
 	def decimalTo64mal(self, num):

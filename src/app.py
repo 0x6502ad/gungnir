@@ -61,9 +61,12 @@ def not_found(e):
 
 if __name__ == "__main__":
 	cache = Cache();
-	cache.setApp(app);
+	cache.setUpload(app.config['UPLOAD_FOLDER']);
+	cache.setCache(app.config['CACHE_FOLDER']);
 	cache.updateCache('general');
 	
-	File().setApp(app);
+	file = File();
+	file.setUpload(app.config['UPLOAD_FOLDER']);
+
 	app.run(host="0.0.0.0", port=5000)
 

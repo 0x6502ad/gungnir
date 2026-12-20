@@ -2,7 +2,6 @@ import os
 import json
 
 class Cache:
-	app    = None;
 	upload = None;
 	cache  = None;
 
@@ -14,10 +13,11 @@ class Cache:
 			cls._instance = super().__new__(cls)
 		return cls._instance
 
-	def setApp(self, app):
-		self.app = app;
-		self.upload = app.config['UPLOAD_FOLDER'];
-		self.cache  = app.config['CACHE_FOLDER'];
+	def setUpload(self, upload);
+		self.upload = cache;
+
+	def setCache(self, upload);
+		self.cache  = cache;
 
 	def updateCache(self, group):
 		entries = [];
