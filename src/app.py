@@ -50,6 +50,11 @@ def download_file(groupname, filename):
 	folder = File().getGroupFolder(groupname);
 	return send_from_directory(folder, filename);
 
+@app.route('/grouplist')
+def groupList():
+	folder=Cache().getCacheFolder();
+	return send_from_directory(folder, 'grouplist.json')
+
 @app.errorhandler(404)
 def not_found(e):
     return render_template('404.html'), 404

@@ -42,3 +42,16 @@ class Cache:
 
 		with open(os.path.join(self.cache, 'filelist.json') , 'w') as f:
 			json.dump(entries, f)
+
+	def appendGroup(self, group):
+		filepath=os.path.join(self.cache, 'grouplist.json')
+		groups=[]
+
+		if os.path.isfile(filepath):
+			with open(filepath, 'r') as f:
+				groups=json.load(f)
+
+		groups.append({'name': group})
+
+		with open(filepath, 'w') as f:
+			json.dump(groups, f)
