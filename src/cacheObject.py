@@ -23,6 +23,7 @@ class Cache:
 		entries = [];
 
 		folder = os.path.join(self.upload, group);
+		os.makedirs(folder, exist_ok=True)
 
 		for filename in os.listdir(folder):
 			filepath=os.path.join(folder, filename)
@@ -58,6 +59,3 @@ class Cache:
 			groups.append({'name': group})
 			with open(filepath, 'w') as f:
 				json.dump(groups, f)
-
-		with open(filepath, 'w') as f:
-			json.dump(groups, f)
