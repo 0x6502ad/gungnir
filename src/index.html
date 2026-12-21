@@ -115,9 +115,9 @@ a {
 		<span class="title">gungnir@odin: ~</span>
 	</div>
 	<div id="terminal">
-		<form action="/makeGroup" method="post">
+		<form id="mkdirForm">
 			<span class="u">odin@gungnir</span>:<span class="p">~</span>$ mkdir
-			<input type="text" name="group" required>
+			<input id="newGroup" type="text" required>
 			<button>make</button>
 		</form>
 		<form id="form" action="/upload/general" method="post" enctype="multipart/form-data">
@@ -181,7 +181,11 @@ groups.onchange = () => {
 	sessionStorage.setItem('group', groups.value);
 	showFiles(groups.value);
 };
-
+// make a new group, then reload so it shows in the select boxes
+mkdirForm.onsubmit = (e) => {
+	e.preventDefault();
+	fetch('/makeGroup/' + newGroup.value).then(() => location.reload());
+};
 // put the group name from the input box at the end of the upload link
 form.onsubmit = () => {
 	form.action = '/upload/' + uploadGroup.value;
