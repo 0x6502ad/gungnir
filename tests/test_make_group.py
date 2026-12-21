@@ -18,7 +18,6 @@ def test_make_group(tmp_path):
 	file.setUpload(os.path.join(str(tmp_path), 'files/'));
 	cache.setCache(os.path.join(str(tmp_path), 'cache/'));
 	cache.setUpload(os.path.join(str(tmp_path), 'files/'));
-	cache.appendGroup('general');
 
 	app.config["SECRET_KEY"] = "test-secret";
 
@@ -27,6 +26,9 @@ def test_make_group(tmp_path):
 	response = client.get('/makeGroup/testing');
 
 	assert response.status_code == 200;
+
+	cache.appendGroup('general');
+
 
 	response = json.loads(client.get('/grouplist').get_data(as_text=True));
 
