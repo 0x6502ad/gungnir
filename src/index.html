@@ -160,7 +160,7 @@ fetch('/grouplist').then(r => r.json()).then(data => {
 	}
 
 	// select the group that was chosen before the page reloaded
-	const saved = localStorage.getItem('group');
+	const saved = sessionStorage.getItem('group');
 	if (data.some(x => x.name === saved)) {
 		groups.value = saved;
 	}
@@ -169,7 +169,7 @@ fetch('/grouplist').then(r => r.json()).then(data => {
 });
 
 groups.onchange = () => {
-	localStorage.setItem('group', groups.value);
+	sessionStorage.setItem('group', groups.value);
 	showFiles(groups.value);
 };
 
