@@ -74,7 +74,9 @@ body {
 }
 
 button,
-label {
+label,
+input,
+select {
 	font: inherit;
 	color: #ccc;
 	background: none;
@@ -84,8 +86,12 @@ label {
 	cursor: pointer
 }
 
-input {
+input[type=file] {
 	display: none
+}
+
+option {
+	background: #181818
 }
 
 td {
@@ -106,13 +112,15 @@ a {
 		<span class="title">gungnir@odin: ~</span>
 	</div>
 	<div id="terminal">
-		<form action="/upload/general" method="post" enctype="multipart/form-data">
+		<form id="form" action="/upload/general" method="post" enctype="multipart/form-data">
 			<span class="u">odin@gungnir</span>:<span class="p">~</span>$ upload
 			<label>choose file<input type="file" name="file" onchange="f.textContent=this.files[0]?.name||'no file'"></label>
 			<span id="f" class="m">no file</span>
 			<button>upload</button>
+			to <input id="group" type="text" value="general">
 		</form>
 		<br><span class="u">odin@gungnir</span>:<span class="p">~</span>$ ls -lh
+		<select id="groups"></select>
 		<table id="list"></table>
 	</div>
 </div>
@@ -123,22 +131,44 @@ const size = b => {
 	return +(b / 1024 ** i).toFixed(2) + ' ' + ['B','KB','MB','GB'][i]; 
 };
 
-fetch('/filelist/general').then(r => r.json()).then(files => {
-	for (const x of files) {
-		const r = list.insertRow();
-		r.insertCell().className = 's';
-		r.cells[0].textContent = size(x.size);
+// shows the files of the group chosen in the select box
+function showFiles(group) {
+	list.innerHTML = '';
 
-		r.insertCell().className = 'd';
-		r.cells[1].textContent = new Date(x.date)
-		    .toLocaleString('ja-JP', {timeZone: 'Asia/Baku'});
+	fetch('/filelist/' + group).then(r => r.json()).then(files => {
+		for (const x of files) {
+			const r = list.insertRow();
+			r.insertCell().className = 's';
+			r.cells[0].textContent = size(x.size);
 
-		const a = document.createElement('a');
-		a.href = '/download/general/' + encodeURIComponent(x.filename);
-		a.textContent = x.filename;
-		r.insertCell().append(a);
+			r.insertCell().className = 'd';
+			r.cells[1].textContent = new Date(x.date)
+			    .toLocaleString('ja-JP', {timeZone: 'Asia/Baku'});
+
+			const a = document.createElement('a');
+			a.href = '/download/' + group + '/' + encodeURIComponent(x.filename);
+			a.textContent = x.filename;
+			r.insertCell().append(a);
+		}
+	});
+}
+
+// fill the select box from /grouplist
+fetch('/grouplist').then(r => r.json()).then(data => {
+	for (const x of data) {
+		groups.add(new Option(x.name));
 	}
+	showFiles(groups.value);
 });
+
+groups.onchange = () => {
+	showFiles(groups.value);
+};
+
+// put the group name from the input box at the end of the upload link
+form.onsubmit = () => {
+	form.action = '/upload/' + group.value;
+};
 </script>
 </body>
 </html>
