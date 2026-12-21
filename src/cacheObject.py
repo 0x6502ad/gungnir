@@ -48,6 +48,7 @@ class Cache:
 		return self.cache
 
 	def appendGroup(self, group):
+		os.makedirs(self.cache, exist_ok=True)
 		filepath=os.path.join(self.cache, 'grouplist.json')
 		groups=[]
 
