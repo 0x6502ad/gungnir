@@ -104,6 +104,10 @@ td {
 a {
 	color: #e7e7e7
 }
+
+#mkdirForm {
+	margin-top: 6px
+}
 </style>
 </head>
 <body>
@@ -115,17 +119,17 @@ a {
 		<span class="title">gungnir@odin: ~</span>
 	</div>
 	<div id="terminal">
-		<form id="mkdirForm">
-			<span class="u">odin@gungnir</span>:<span class="p">~</span>$ mkdir
-			<input id="newGroup" type="text" required>
-			<button>make</button>
-		</form>
 		<form id="form" action="/upload/general" method="post" enctype="multipart/form-data">
 			<span class="u">odin@gungnir</span>:<span class="p">~</span>$ upload
 			<label>choose file<input type="file" name="file" required onchange="f.textContent=this.files[0]?.name||'no file'"></label>
 			<span id="f" class="m">no file</span>
 			<button>upload</button>
 			to <select id="uploadGroup"></select>
+		</form>
+		<form id="mkdirForm">
+			<span class="u">odin@gungnir</span>:<span class="p">~</span>$ mkdir
+			<input id="newGroup" type="text" required>
+			<button>make</button>
 		</form>
 		<br><span class="u">odin@gungnir</span>:<span class="p">~</span>$ ls -lh
 		<select id="groups"></select>
@@ -173,9 +177,18 @@ fetch('/grouplist').then(r => r.json()).then(data => {
 	if (data.some(x => x.name === saved)) {
 		groups.value = saved;
 	}
+		// select the upload group that was chosen before the page reloaded
+	const savedUpload = sessionStorage.getItem('uploadGroup');
+	if (data.some(x => x.name === savedUpload)) {
+		uploadGroup.value = savedUpload;
+	}
 
 	showFiles(groups.value);
 });
+
+uploadGroup.onchange = () => {
+	sessionStorage.setItem('uploadGroup', uploadGroup.value);
+};
 
 groups.onchange = () => {
 	sessionStorage.setItem('group', groups.value);
