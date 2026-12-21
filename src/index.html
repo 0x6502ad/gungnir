@@ -115,12 +115,17 @@ a {
 		<span class="title">gungnir@odin: ~</span>
 	</div>
 	<div id="terminal">
+		<form action="/makeGroup" method="post">
+			<span class="u">odin@gungnir</span>:<span class="p">~</span>$ mkdir
+			<input type="text" name="group" required>
+			<button>make</button>
+		</form>
 		<form id="form" action="/upload/general" method="post" enctype="multipart/form-data">
 			<span class="u">odin@gungnir</span>:<span class="p">~</span>$ upload
 			<label>choose file<input type="file" name="file" required onchange="f.textContent=this.files[0]?.name||'no file'"></label>
 			<span id="f" class="m">no file</span>
 			<button>upload</button>
-			to <input id="group" type="text" value="general" required>
+			to <select id="uploadGroup"></select>
 		</form>
 		<br><span class="u">odin@gungnir</span>:<span class="p">~</span>$ ls -lh
 		<select id="groups"></select>
@@ -159,7 +164,8 @@ function showFiles(group) {
 // fill the select box from /grouplist
 fetch('/grouplist').then(r => r.json()).then(data => {
 	for (const x of data) {
-		groups.add(new Option(x.name));
+	groups.add(new Option(x.name));
+	uploadGroup.add(new Option(x.name));
 	}
 
 	// select the group that was chosen before the page reloaded
@@ -178,7 +184,7 @@ groups.onchange = () => {
 
 // put the group name from the input box at the end of the upload link
 form.onsubmit = () => {
-	form.action = '/upload/' + group.value;
+	form.action = '/upload/' + uploadGroup.value;
 };
 </script>
 </body>
