@@ -27,7 +27,11 @@ def test_make_group(tmp_path):
 
 	assert response.status_code == 200;
 
+	cache.appendGroup('general');
+
+
 	response = json.loads(client.get('/grouplist').get_data(as_text=True));
 
-	assert response[0]['name'] == "testing"
+	assert response[0]['name'] == "general"
+	assert response[1]['name'] == "testing"
 
