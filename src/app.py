@@ -55,6 +55,11 @@ def groupList():
 	folder=Cache().getCacheFolder();
 	return send_from_directory(folder, 'grouplist.json')
 
+@app.route('/makeGroup/<groupname>')
+def makeGroup(groupname):
+	Cache().appendGroup(File().secName(groupname));
+	return "<h1>Group is added<h1>"
+
 @app.errorhandler(404)
 def not_found(e):
     return render_template('404.html'), 404
