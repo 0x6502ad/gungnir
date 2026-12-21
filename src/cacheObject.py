@@ -57,6 +57,9 @@ class Cache:
 				groups=json.load(f)
 
 		if not any(g.get('name')==group for g in groups):  #preventing dublicates in appendGroup
-			groups.append({'name': group})
+			if group=='general':
+				groups.insert(0, {'name': group})
+			else:
+				groups.append({'name': group})
 			with open(filepath, 'w') as f:
 				json.dump(groups, f)
