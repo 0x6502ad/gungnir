@@ -85,9 +85,12 @@ select {
 	padding: 0 8px;
 	cursor: pointer
 }
-
+/* so browser can show required* */
 input[type=file] {
-	display: none
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px
 }
 
 option {
@@ -100,6 +103,15 @@ td {
 
 a {
 	color: #e7e7e7
+}
+
+#mkdirForm {
+	margin-top: 6px
+}
+#list {
+	display: block;
+	overflow-x: auto;
+	white-space: nowrap
 }
 </style>
 </head>
@@ -114,10 +126,15 @@ a {
 	<div id="terminal">
 		<form id="form" action="/upload/general" method="post" enctype="multipart/form-data">
 			<span class="u">odin@gungnir</span>:<span class="p">~</span>$ upload
-			<label>choose file<input type="file" name="file" onchange="f.textContent=this.files[0]?.name||'no file'"></label>
+			<label>choose file<input type="file" name="file" required onchange="f.textContent=this.files[0]?.name||'no file'"></label>
 			<span id="f" class="m">no file</span>
 			<button>upload</button>
-			to <input id="group" type="text" value="general">
+			to <select id="uploadGroup"></select>
+		</form>
+		<form id="mkdirForm">
+			<span class="u">odin@gungnir</span>:<span class="p">~</span>$ mkdir
+			<input id="newGroup" type="text" required>
+			<button>make</button>
 		</form>
 		<br><span class="u">odin@gungnir</span>:<span class="p">~</span>$ ls -lh
 		<select id="groups"></select>
@@ -156,7 +173,8 @@ function showFiles(group) {
 // fill the select box from /grouplist
 fetch('/grouplist').then(r => r.json()).then(data => {
 	for (const x of data) {
-		groups.add(new Option(x.name));
+	groups.add(new Option(x.name));
+	uploadGroup.add(new Option(x.name));
 	}
 
 	// select the group that was chosen before the page reloaded
@@ -164,18 +182,31 @@ fetch('/grouplist').then(r => r.json()).then(data => {
 	if (data.some(x => x.name === saved)) {
 		groups.value = saved;
 	}
+		// select the upload group that was chosen before the page reloaded
+	const savedUpload = sessionStorage.getItem('uploadGroup');
+	if (data.some(x => x.name === savedUpload)) {
+		uploadGroup.value = savedUpload;
+	}
 
 	showFiles(groups.value);
 });
+
+uploadGroup.onchange = () => {
+	sessionStorage.setItem('uploadGroup', uploadGroup.value);
+};
 
 groups.onchange = () => {
 	sessionStorage.setItem('group', groups.value);
 	showFiles(groups.value);
 };
-
+// make a new group, then reload so it shows in the select boxes
+mkdirForm.onsubmit = (e) => {
+	e.preventDefault();
+	fetch('/makeGroup/' + newGroup.value).then(() => location.reload());
+};
 // put the group name from the input box at the end of the upload link
 form.onsubmit = () => {
-	form.action = '/upload/' + group.value;
+	form.action = '/upload/' + uploadGroup.value;
 };
 </script>
 </body>
