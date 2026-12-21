@@ -68,6 +68,7 @@ if __name__ == "__main__":
 	cache = Cache();
 	cache.setUpload(app.config['UPLOAD_FOLDER']);
 	cache.setCache(app.config['CACHE_FOLDER']);
+	cache.appendGroup('general');
 	cache.updateCache('general');
 	
 	file = File();
