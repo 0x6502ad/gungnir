@@ -18,6 +18,9 @@ by Igbal Rahimli, Ayhan Safarov and Zaur Valiyev
 ## link to render server
 https://gungnir-4cjd.onrender.com/
 
+## presentation
+https://www.youtube.com/watch?v=Sxj-gY7aQy0
+
 ## features
 * upload files to the server
 * download files from the server
