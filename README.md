@@ -21,7 +21,7 @@ https://gungnir-4cjd.onrender.com/
 ## features
 * upload files to the server
 * download files from the server
-* (will be) upload files to groups and download from them
+* upload files to groups and download from them
 
 ## running
 install dependencies with pip
