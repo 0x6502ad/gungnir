@@ -15,7 +15,6 @@ from src.fileObject import File
 app = Flask(__name__)
 app.register_blueprint(uploadPage);
 
-
 UPLOAD_FOLDER = os.path.join(app.instance_path, 'files/')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
@@ -74,5 +73,5 @@ if __name__ == "__main__":
 	file = File();
 	file.setUpload(app.config['UPLOAD_FOLDER']);
 
-	app.run(host="0.0.0.0", port=5000)
+	#app.run(host="0.0.0.0", port=5000)
 

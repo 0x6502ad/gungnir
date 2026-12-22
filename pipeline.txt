@@ -1,0 +1,6 @@
+1. commit to a non-main branch
+2. pull request
+3. CI checks
+4. merge
+5. CI checks and CD docker deployment on main
+6. render detects commit to main and autodeploy
