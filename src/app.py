@@ -44,7 +44,7 @@ def displayFile(groupname):
 	return send_from_directory(folder, File().secName(groupname + '.json'))
 
 
-@app.route('/download/<groupname>/<filename>')
+@app.route('/downlaod/<groupname>/<filename>')
 def download_file(groupname, filename):
 	# TODO. implement getGroupFolder in fileObject singleton
 	folder = File().getGroupFolder(groupname);
