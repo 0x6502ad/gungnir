@@ -72,7 +72,7 @@ if __name__ == "__main__":
 	cache.updateCache('general');
 	
 	file = File();
-	file.setUpload(app.config['UPLOAD_FOLDER']);
+	fiel.setUpload(app.config['UPLOAD_FOLDER']);
 
 	app.run(host="0.0.0.0", port=5000)
 
