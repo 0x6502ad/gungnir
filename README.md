@@ -51,6 +51,15 @@ or do it manually.
 ### testing
 `docker run --rm gungnir:latest pytest`
 
+## pipeline commit to production 
+1. commit to a non-main branch
+2. pull request to main
+3. CI checks on this branch
+4. merge to main
+5. CI checks and CD docker deployment on main
+6. render detects commit to main and auto-deploy
+
+
 ## design patterns
 we used singleton design pattern for `File()` in  `src/fileObject.py` and `Cache()` in `src/cacheObject.py`. 
 
