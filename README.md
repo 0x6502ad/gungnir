@@ -41,3 +41,8 @@ or do it manually.
 
 ### running 
 `docker run --rm -p 5000:5000 gungnir:latest`
+
+## testing
+run:
+
+`pytest`
