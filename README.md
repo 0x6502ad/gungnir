@@ -51,9 +51,12 @@ or do it manually.
 ### testing
 `docker run --rm gungnir:latest pytest`
 
-## Contribution table
-| team member   | gitHub handle | area                        | contributions |
-|---------------|---------------|-----------------------------|---------------|
-| Igbal Rahimli | @IgbalRahimli | backend                     | file management, cache handling |
-| Ayhan Safarov | @0x6502ad     | backend, ci/cd and testing  | docker setup, pytest suite, routing |
+## design patterns
+we used singleton design pattern for `File()` in  `src/fileObject.py` and `Cache()` in `src/cacheObject.py`. 
+
+## contribution table
+| team member   | gitHub handle | area                        | contributions                                    |
+|---------------|---------------|-----------------------------|--------------------------------------------------|
+| Igbal Rahimli | @IgbalRahimli | backend                     | file management, cache handling                  |
+| Ayhan Safarov | @0x6502ad     | backend, ci/cd and testing  | docker setup, pytest suite, routing              |
 | Zaur Valiyev  | @ZaurValiyev  | frontend                    | designed pages, integrated web page with backend |
