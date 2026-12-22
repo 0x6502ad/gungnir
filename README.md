@@ -8,6 +8,10 @@
                 ||----w |
                 ||     ||
 ```
+[![Python CI](https://github.com/0x6502ad/gungnir/actions/workflows/ci.yml/badge.svg)](https://github.com/0x6502ad/gungnir/actions/workflows/ci.yml)
+[![Continuous Delivery](https://github.com/0x6502ad/gungnir/actions/workflows/cd.yml/badge.svg)](https://github.com/0x6502ad/gungnir/actions/workflows/cd.yml)
+
+gungnir is a file sharing service. users can upload files to different groups and download any submitted files
 
 ## link to render server
 https://gungnir-4cjd.onrender.com/
