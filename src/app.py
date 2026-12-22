@@ -30,6 +30,7 @@ app.config['CACHE_FOLDER'] = CACHE_FOLDER
 
 @app.route('/')
 def index():
+	return "Service Unavailable", 503;
 	return send_from_directory(app.root_path, 'index.html');
 
 
@@ -74,5 +75,5 @@ if __name__ == "__main__":
 	file = File();
 	file.setUpload(app.config['UPLOAD_FOLDER']);
 
-	#app.run(host="0.0.0.0", port=5000)
+	app.run(host="0.0.0.0", port=5000)
 
