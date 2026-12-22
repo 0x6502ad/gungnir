@@ -13,6 +13,8 @@
 
 gungnir is a file sharing service. users can upload files to different groups and download any submitted files
 
+by Igbal Rahimli, Ayhan Safarov and Zaur Valiyev
+
 ## link to render server
 https://gungnir-4cjd.onrender.com/
 
@@ -30,6 +32,12 @@ then run:
 
 `python -m src.app`
 
+
+## testing
+run:
+
+`pytest`
+
 ## docker
 just use the script:
 
@@ -42,7 +50,24 @@ or do it manually.
 ### running 
 `docker run --rm -p 5000:5000 gungnir:latest`
 
-## testing
-run:
+### testing
+`docker run --rm gungnir:latest pytest`
 
-`pytest`
+## pipeline commit to production 
+1. commit to a non-main branch
+2. pull request to main
+3. CI checks on this branch
+4. merge to main
+5. CI checks and CD docker deployment on main
+6. render detects commit to main and auto-deploy
+
+
+## design patterns
+we used singleton design pattern for `File()` in  `src/fileObject.py` and `Cache()` in `src/cacheObject.py`. 
+
+## contribution table
+| team member   | gitHub handle | area                        | contributions                                    |
+|---------------|---------------|-----------------------------|--------------------------------------------------|
+| Igbal Rahimli | @IgbalRahimli | backend                     | file management, cache handling                  |
+| Ayhan Safarov | @0x6502ad     | backend, ci/cd and testing  | docker setup, pytest suite, routing              |
+| Zaur Valiyev  | @ZaurValiyev  | frontend                    | designed pages, integrated web page with backend |
