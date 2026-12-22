@@ -30,7 +30,7 @@ app.config['CACHE_FOLDER'] = CACHE_FOLDER
 
 @app.route('/')
 def index():
-	return "Service Unavailable", 503;
+#	return "Service Unavailable", 503;
 	return send_from_directory(app.root_path, 'index.html');
 
 
