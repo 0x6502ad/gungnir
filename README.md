@@ -13,6 +13,8 @@
 
 gungnir is a file sharing service. users can upload files to different groups and download any submitted files
 
+by Igbal Rahimli, Ayhan Safarov and Zaur Valiyev
+
 ## link to render server
 https://gungnir-4cjd.onrender.com/
 
