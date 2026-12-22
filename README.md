@@ -30,6 +30,12 @@ then run:
 
 `python -m src.app`
 
+
+## testing
+run:
+
+`pytest`
+
 ## docker
 just use the script:
 
@@ -42,7 +48,12 @@ or do it manually.
 ### running 
 `docker run --rm -p 5000:5000 gungnir:latest`
 
-## testing
-run:
+### testing
+`docker run --rm gungnir:latest pytest`
 
-`pytest`
+## Contribution table
+| team member   | gitHub handle | area                        | contributions |
+|---------------|---------------|-----------------------------|---------------|
+| Igbal Rahimli | @IgbalRahimli | backend                     | file management, cache handling |
+| Ayhan Safarov | @0x6502ad     | backend, ci/cd and testing  | docker setup, pytest suite, routing |
+| Zaur Valiyev  | @ZaurValiyev  | frontend                    | designed pages, integrated web page with backend |
