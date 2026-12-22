@@ -61,6 +61,17 @@ or do it manually.
 5. CI checks and CD docker deployment on main
 6. render detects commit to main and auto-deploy
 
+```mermaid
+flowchart TD
+    A["1. Commit to a non-main branch"] --> B["2. Open pull request to main"]
+    B --> C["3. CI checks on the branch"]
+    C --> D["4. Merge to main"]
+    D --> E["5a. CI checks on main"]
+    D --> F["5b. CD: build Docker image and push to GHCR"]
+    D --> G["6. Render detects commit and auto-deploys"]
+    G --> H(["Production"])
+```
+
 
 ## design patterns
 we used singleton design pattern for `File()` in  `src/fileObject.py` and `Cache()` in `src/cacheObject.py`. 
